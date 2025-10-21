@@ -1,0 +1,115 @@
+@model QuanLyThuVien.Models.RegisterViewModel
+@using QuanLyThuVien.Resources
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<SharedResource> Localizer
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@Localizer["Register_Title"] - QuanLyThuVien</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="~/css/Login.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="register-container">
+        <div class="login-header">
+            <h2>@Localizer["Register_Title"]</h2>
+            <div class="culture-switcher">
+                @await Html.PartialAsync("_CultureSwitcher")
+            </div>
+        </div>
+
+        <p class="signup-link">
+            @Localizer["Register_HasAccount"] <a href="@Url.Action("Index", "Login")">@Localizer["Register_LoginLink"]</a>
+        </p>
+
+        <form asp-action="Register" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="TenDocGia">@Localizer["Register_FullName"]</label>
+                    <input asp-for="TenDocGia" class="form-control" placeholder="@Localizer["Register_FullNamePlaceholder"]" />
+                    <span asp-validation-for="TenDocGia" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="NgaySinh">@Localizer["Register_DOB"]</label>
+                    <input asp-for="NgaySinh" class="form-control" />
+                    <span asp-validation-for="NgaySinh" class="text-danger"></span>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="SoCCCD">@Localizer["Register_NationalID"]</label>
+                    <input asp-for="SoCCCD" class="form-control" placeholder="@Localizer["Register_NationalIDPlaceholder"]" />
+                    <span asp-validation-for="SoCCCD" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                     <label asp-for="GioiTinh">@Localizer["Register_Gender"]</label>
+                    <select asp-for="GioiTinh" class="form-control">
+                        <option value="Nam">@Localizer["Register_Gender_Male"]</option>
+                        <option value="Nữ">@Localizer["Register_Gender_Female"]</option>
+                    </select>
+                    <span asp-validation-for="GioiTinh" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="DiaChi">@Localizer["Register_Address"]</label>
+                <input asp-for="DiaChi" class="form-control" placeholder="@Localizer["Register_AddressPlaceholder"]" />
+                <span asp-validation-for="DiaChi" class="text-danger"></span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="SDT">@Localizer["Register_PhoneNumber"]</label>
+                    <input asp-for="SDT" class="form-control" placeholder="@Localizer["Register_PhoneNumberPlaceholder"]" />
+                    <span asp-validation-for="SDT" class="text-danger"></span>
+                </div>
+                 <div class="form-group">
+                    <label asp-for="Email">@Localizer["Register_Email"]</label>
+                    <input asp-for="Email" class="form-control" placeholder="@Localizer["Register_EmailPlaceholder"]" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+            </div>
+            
+            <hr />
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="TenDangNhap">@Localizer["Register_Username"]</label>
+                    <input asp-for="TenDangNhap" class="form-control" placeholder="@Localizer["Register_UsernamePlaceholder"]" />
+                    <span asp-validation-for="TenDangNhap" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label asp-for="MatKhau">@Localizer["Register_Password"]</label>
+                    <input asp-for="MatKhau" class="form-control" placeholder="@Localizer["Register_PasswordPlaceholder"]" />
+                    <span asp-validation-for="MatKhau" class="text-danger"></span>
+                </div>
+                <div class="form-group">
+                    <label asp-for="ConfirmPassword">@Localizer["Register_ConfirmPassword"]</label>
+                    <input asp-for="ConfirmPassword" class="form-control" placeholder="@Localizer["Register_ConfirmPasswordPlaceholder"]" />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-login">@Localizer["Register_SubmitButton"]</button>
+        </form>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+</body>
+</html> 

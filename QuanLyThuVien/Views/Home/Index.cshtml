@@ -1,0 +1,171 @@
+﻿@model QuanLyThuVien.Models.Dashboard
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using QuanLyThuVien.Resources
+@inject IStringLocalizer<SharedResource> Localizer
+
+@{
+    ViewData["Title"] = @Localizer["Dashboard"];
+}
+
+<main>
+    @if (ViewBag.CanhBaoKhoSach)
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <strong>@Localizer["StockWarning"]</strong> @string.Format(Localizer["StockWarningDetail"], ViewBag.SachSapHet, ViewBag.SachHetHang)
+            <a asp-controller="QuanLySach" asp-action="Index" class="alert-link">@Localizer["ViewDetails"]</a>.
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    <div class="cards">
+        <div class="card-single">
+            <div>
+                <h1>@Model.TongDocGia</h1>
+                <span>@Localizer["Readers"]</span>
+            </div>
+            <div>
+                <span>
+                    <i class="bi bi-people"></i>
+                </span>
+            </div>
+        </div>
+        <div class="card-single">
+            <div>
+                <h1>@Model.TongSach</h1>
+                <span>@Localizer["Books"]</span>
+            </div>
+            <div>
+                <span>
+                    <i class="bi bi-book"></i>
+                </span>
+            </div>
+        </div>
+        <div class="card-single">
+            <div>
+                <h1>@Model.TongTaiKhoan</h1>
+                <span>@Localizer["Accounts"]</span>
+            </div>
+            <div>
+                <span>
+                    <i class="bi bi-person-add"></i>
+                </span>
+            </div>
+        </div>
+        <div class="card-single">
+            <div>
+                <h1>@Model.TongMuonSach</h1>
+                <span>@Localizer["BookLoans"]</span>
+            </div>
+            <div>
+                <span>
+                    <i class="bi bi-cart-plus"></i>
+                </span>
+            </div>
+        </div>
+        @if (ViewBag.SachSapHet > 0)
+        {
+            <div class="card-single bg-warning">
+                <div>
+                    <h1>@ViewBag.SachSapHet</h1>
+                    <span>@Localizer["LowStockBooks"]</span>
+                </div>
+                <div>
+                    <span>
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                    </span>
+                </div>
+            </div>
+        }
+        @if (ViewBag.SachHetHang > 0)
+        {
+            <div class="card-single bg-danger">
+                <div>
+                    <h1>@ViewBag.SachHetHang</h1>
+                    <span>@Localizer["OutOfStockBooks"]</span>
+                </div>
+                <div>
+                    <span>
+                        <i class="bi bi-x-circle-fill"></i>
+                    </span>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="recent-grid">
+        <div class="projects">
+            <div class="card">
+                <div class="card-header">
+                    <h3>@Localizer["NewBooks"]</h3>
+                    <button>
+                        @Localizer["SeeAll"]<span>
+                            <i class="bi bi-arrow-right"></i>
+                        </span>
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table width="100%">
+                            <thead>
+                                <tr>
+                                    <td>@Localizer["BookTitle"]</td>
+                                    <td>@Localizer["Author"]</td>
+                                    <td>@Localizer["Category"]</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in @Model.LstDbBooks)
+                                {
+                                    <tr>
+                                        <td>@item.TenSach</td>
+                                        <td>@item.TenTacGia</td>
+                                        <td>
+                                            <span class="status purple"></span>
+                                            @item.TenTheLoai
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="customers">
+            <div class="card">
+                <div class="card-header">
+                    <h3>@Localizer["NewCustomers"]</h3>
+                    <button>
+                        @Localizer["SeeAll"]<span>
+                            <i class="bi bi-arrow-right"></i>
+                        </span>
+                    </button>
+                </div>
+                <div class="card-body">
+                    @foreach (var tk in @Model.ListTaiKhoan)
+                    {
+                        <div class="customer">
+                            <div class="info">
+                                <img src="~/Images/avatar/docgia.png" width="40px" height="40px" alt="">
+                                <div>
+                                    <h4>@tk.TenDangNhap</h4>
+                                    <small>Độc giả</small>
+                                </div>
+                            </div>
+                            <div class="contact">
+                                <span>
+                                    <i class="bi bi-person-circle"></i>
+                                </span>
+                                <span>
+                                    <i class="bi bi-chat-left-dots"></i>
+                                </span>
+                                <span>
+                                    <i class="bi bi-telephone"></i>
+                                </span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</main>

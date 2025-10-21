@@ -1,0 +1,80 @@
+﻿@model IEnumerable<QuanLyThuVien.Models.DocGia>
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using QuanLyThuVien.Resources
+@inject IStringLocalizer<SharedResource> Localizer
+
+@{
+    ViewData["Title"] = Localizer["ReaderManagement"];
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3>@Localizer["ReaderList"]</h3>
+    </div>
+    <div class="card-body">
+        @if (TempData["TenDangNhap"] != null && TempData["MatKhau"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <h5><i class="bi bi-check-circle"></i> @Localizer["ReaderCreatedSuccess"]</h5>
+                <hr>
+                <strong>@string.Format(Localizer["LoginInfoForReader"], TempData["TenDocGia"])</strong>
+                <ul class="mb-0 mt-2">
+                    <li><strong>@Localizer["Username"]:</strong> @TempData["TenDangNhap"]</li>
+                    <li><strong>@Localizer["Password"]:</strong> @TempData["MatKhau"]</li>
+                </ul>
+                <small class="text-muted">@Localizer["LoginInfoNote"]</small>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <p>
+            <a asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> &nbsp; @Localizer["CreateNew"]
+            </a>
+        </p>
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Id</th>
+                        <th>@Localizer["ReaderName"]</th>
+                        <th>@Localizer["Gender"]</th>
+                        <th>@Localizer["DateOfBirth"]</th>
+                        <th>@Localizer["Address"]</th>
+                        <th>@Localizer["PhoneNumber"]</th>
+                        <th>@Localizer["Email"]</th>
+                        <th>@Localizer["Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.ID_DocGia</td>
+                            <td>@item.TenDocGia</td>
+                            <td>@item.GioiTinh</td>
+                            <td>@item.NgaySinh.ToShortDateString()</td>
+                            <td>@item.DiaChi</td>
+                            <td>@item.SDT</td>
+                            <td>@item.Email</td>
+                            <td>
+                                <div class="btn-group">
+                                    <a asp-controller="QuanLyDocGia" asp-action="ViewAccount" asp-route-id="@item.ID_DocGia" class="btn btn-info btn-sm" title="@Localizer["View account"]">
+                                        <i class="bi bi-person-circle"></i>
+                                    </a>
+                                    <a asp-controller="QuanLyDocGia" asp-action="Edit" asp-route-id="@item.ID_DocGia" class="btn btn-warning btn-sm" title="@Localizer["Edit"]">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a asp-controller="QuanLyDocGia" asp-action="Delete" asp-route-id="@item.ID_DocGia" class="btn btn-danger btn-sm" title="@Localizer["Delete"]">
+                                        <i class="bi bi-trash3"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

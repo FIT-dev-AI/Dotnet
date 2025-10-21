@@ -1,0 +1,1405 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Dashboard" xml:space="preserve">
+    <value>Dashboard</value>
+  </data>
+  <data name="SystemManagement" xml:space="preserve">
+    <value>System Management</value>
+  </data>
+  <data name="BookManagement" xml:space="preserve">
+    <value>Book Management</value>
+  </data>
+  <data name="ReaderManagement" xml:space="preserve">
+    <value>Reader Management</value>
+  </data>
+  <data name="LoanManagement" xml:space="preserve">
+    <value>Loan Management</value>
+  </data>
+  <data name="Reporting" xml:space="preserve">
+    <value>Reporting</value>
+  </data>
+  <data name="Ocr" xml:space="preserve">
+    <value>OCR - Book Recognition</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>Logout</value>
+  </data>
+  <data name="StockWarning" xml:space="preserve">
+    <value>Inventory Warning</value>
+  </data>
+  <data name="ViewDetails" xml:space="preserve">
+    <value>View Details</value>
+  </data>
+  <data name="Readers" xml:space="preserve">
+    <value>Readers</value>
+  </data>
+  <data name="Books" xml:space="preserve">
+    <value>Books</value>
+  </data>
+  <data name="Accounts" xml:space="preserve">
+    <value>Accounts</value>
+  </data>
+  <data name="BookLoans" xml:space="preserve">
+    <value>Book Loans</value>
+  </data>
+  <data name="LowStockBooks" xml:space="preserve">
+    <value>Low Stock Books</value>
+  </data>
+  <data name="OutOfStockBooks" xml:space="preserve">
+    <value>Out of Stock Books</value>
+  </data>
+  <data name="NewBooks" xml:space="preserve">
+    <value>New Books</value>
+  </data>
+  <data name="NewCustomers" xml:space="preserve">
+    <value>New Customers</value>
+  </data>
+  <data name="SeeAll" xml:space="preserve">
+    <value>See All</value>
+  </data>
+  <data name="BookTitle" xml:space="preserve">
+    <value>Book Title</value>
+  </data>
+  <data name="Author" xml:space="preserve">
+    <value>Author</value>
+  </data>
+  <data name="Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="SearchHere" xml:space="preserve">
+    <value>Search here</value>
+  </data>
+  <data name="StockWarningDetail" xml:space="preserve">
+    <value>({0} low stock and {1} out of stock books) - prepare to restock.</value>
+  </data>
+  <data name="SystemAccountList" xml:space="preserve">
+    <value>System Account List</value>
+  </data>
+  <data name="CreateNew" xml:space="preserve">
+    <value>Create New</value>
+  </data>
+  <data name="Username" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="BookList" xml:space="preserve">
+    <value>Book List</value>
+  </data>
+  <data name="Image" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Country" xml:space="preserve">
+    <value>Country</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="StockWarningDetailBooks" xml:space="preserve">
+    <value>{0} books are out of stock</value>
+  </data>
+  <data name="StockWarningDetailLow" xml:space="preserve">
+    <value>{0} books are low in stock</value>
+  </data>
+  <data name="CreatingQrCode" xml:space="preserve">
+    <value>Creating QR Code...</value>
+  </data>
+  <data name="Need to restock immediately!" xml:space="preserve">
+    <value>need to restock immediately!</value>
+  </data>
+  <data name="books" xml:space="preserve">
+    <value>books</value>
+  </data>
+  <data name="Prepare to restock." xml:space="preserve">
+    <value>prepare to restock.</value>
+  </data>
+  <data name="View QR Code" xml:space="preserve">
+    <value>View QR Code</value>
+  </data>
+  <data name="Download QR" xml:space="preserve">
+    <value>Download QR</value>
+  </data>
+  <data name="Generate/Refresh QR Code" xml:space="preserve">
+    <value>Generate/Refresh QR Code</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="QR Code created successfully!" xml:space="preserve">
+    <value>QR Code created successfully!</value>
+  </data>
+  <data name="Error creating QR Code!" xml:space="preserve">
+    <value>Error creating QR Code!</value>
+  </data>
+  <data name="Còn hàng" xml:space="preserve">
+    <value>In Stock</value>
+  </data>
+  <data name="Sắp hết" xml:space="preserve">
+    <value>Low Stock</value>
+  </data>
+  <data name="Hết hàng" xml:space="preserve">
+    <value>Out of Stock</value>
+  </data>
+  <data name="ReaderList" xml:space="preserve">
+    <value>Reader List</value>
+  </data>
+  <data name="ReaderName" xml:space="preserve">
+    <value>Reader Name</value>
+  </data>
+  <data name="Gender" xml:space="preserve">
+    <value>Gender</value>
+  </data>
+  <data name="DateOfBirth" xml:space="preserve">
+    <value>Date of Birth</value>
+  </data>
+  <data name="Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="PhoneNumber" xml:space="preserve">
+    <value>Phone Number</value>
+  </data>
+  <data name="Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="ReaderCreatedSuccess" xml:space="preserve">
+    <value>Reader created successfully!</value>
+  </data>
+  <data name="LoginInfoForReader" xml:space="preserve">
+    <value>Login information for reader: {0}</value>
+  </data>
+  <data name="LoginInfoNote" xml:space="preserve">
+    <value>Please provide this information to the reader so they can log in to the system.</value>
+  </data>
+  <data name="View account" xml:space="preserve">
+    <value>View account</value>
+  </data>
+  <data name="LibraryStatsReport" xml:space="preserve">
+    <value>Library Statistics Report</value>
+  </data>
+  <data name="Updated" xml:space="preserve">
+    <value>Updated</value>
+  </data>
+  <data name="OverviewStats" xml:space="preserve">
+    <value>Overview Statistics</value>
+  </data>
+  <data name="TotalBooks" xml:space="preserve">
+    <value>Total Books</value>
+  </data>
+  <data name="TotalReaders" xml:space="preserve">
+    <value>Total Readers</value>
+  </data>
+  <data name="TotalLoanSlips" xml:space="preserve">
+    <value>Total Loan Slips</value>
+  </data>
+  <data name="OverdueSlips" xml:space="preserve">
+    <value>Overdue Slips</value>
+  </data>
+  <data name="LoanSlipStatus" xml:space="preserve">
+    <value>Loan Slip Status</value>
+  </data>
+  <data name="OnLoan" xml:space="preserve">
+    <value>On Loan</value>
+  </data>
+  <data name="Returned" xml:space="preserve">
+    <value>Returned</value>
+  </data>
+  <data name="BookStatus" xml:space="preserve">
+    <value>Book Status</value>
+  </data>
+  <data name="Remaining" xml:space="preserve">
+    <value>Remaining</value>
+  </data>
+  <data name="Top10MostBorrowedBooks" xml:space="preserve">
+    <value>Top 10 Most Borrowed Books</value>
+  </data>
+  <data name="Rank" xml:space="preserve">
+    <value>Rank</value>
+  </data>
+  <data name="Borrows" xml:space="preserve">
+    <value>Borrows</value>
+  </data>
+  <data name="TotalQty" xml:space="preserve">
+    <value>Total Qty</value>
+  </data>
+  <data name="LastSeen" xml:space="preserve">
+    <value>Last seen</value>
+  </data>
+  <data name="Top10ActiveReaders" xml:space="preserve">
+    <value>Top 10 Active Readers</value>
+  </data>
+  <data name="LoanSlips" xml:space="preserve">
+    <value>Loan Slips</value>
+  </data>
+  <data name="Overdue" xml:space="preserve">
+    <value>Overdue</value>
+  </data>
+  <data name="NoLoanData" xml:space="preserve">
+    <value>No book loan data available</value>
+  </data>
+  <data name="NoReaderData" xml:space="preserve">
+    <value>No reader data available</value>
+  </data>
+  <data name="OcrExtractTitle" xml:space="preserve">
+    <value>Extract Book Info From Image</value>
+  </data>
+  <data name="OcrExtractHeader" xml:space="preserve">
+    <value>Extract Book Info From Cover Image</value>
+  </data>
+  <data name="OcrExtractDescription" xml:space="preserve">
+    <value>Upload a book cover image to automatically fill in information (title, author, publisher...)</value>
+  </data>
+  <data name="UploadImage" xml:space="preserve">
+    <value>Upload Image</value>
+  </data>
+  <data name="DragDropOr" xml:space="preserve">
+    <value>Drag and drop image here or</value>
+  </data>
+  <data name="ChooseFile" xml:space="preserve">
+    <value>Choose file</value>
+  </data>
+  <data name="ExtractInfo" xml:space="preserve">
+    <value>Extract Information</value>
+  </data>
+  <data name="FastProcessAjax" xml:space="preserve">
+    <value>Fast Process (AJAX)</value>
+  </data>
+  <data name="OcrSupport" xml:space="preserve">
+    <value>Supports: JPG, PNG, BMP, TIFF. Max 10MB.</value>
+  </data>
+  <data name="OcrTip" xml:space="preserve">
+    <value>Tip: Capture a clear, straight-on photo of the book cover for the best results.</value>
+  </data>
+  <data name="ExtractionResult" xml:space="preserve">
+    <value>Extraction Result</value>
+  </data>
+  <data name="UploadToStart" xml:space="preserve">
+    <value>Upload a book cover image to start extracting information</value>
+  </data>
+  <data name="ProcessingImage" xml:space="preserve">
+    <value>Processing image...</value>
+  </data>
+  <data name="PleaseWait" xml:space="preserve">
+    <value>Please wait a moment</value>
+  </data>
+  <data name="Publisher" xml:space="preserve">
+    <value>Publisher</value>
+  </data>
+  <data name="PublicationYear" xml:space="preserve">
+    <value>Publication Year</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="AddNewBookWithInfo" xml:space="preserve">
+    <value>Add new book with this information</value>
+  </data>
+  <data name="CopyInfo" xml:space="preserve">
+    <value>Copy Information</value>
+  </data>
+  <data name="ViewRawText" xml:space="preserve">
+    <value>View raw text</value>
+  </data>
+  <data name="Accuracy" xml:space="preserve">
+    <value>Accuracy</value>
+  </data>
+  <data name="OtherSuggestions" xml:space="preserve">
+    <value>Other suggestions</value>
+  </data>
+  <data name="OnLoanBooks" xml:space="preserve">
+    <value>On-Loan Books</value>
+  </data>
+  <data name="ReturnedBooks" xml:space="preserve">
+    <value>Returned Books</value>
+  </data>
+  <data name="RequestManagement" xml:space="preserve">
+    <value>Request Management</value>
+  </data>
+  <data name="RequestReport" xml:space="preserve">
+    <value>Request Report</value>
+  </data>
+  <data name="LoanSlipsOnLoan" xml:space="preserve">
+    <value>On-Loan Slips</value>
+  </data>
+  <data name="LoanNotes" xml:space="preserve">
+    <value>Notes</value>
+  </data>
+  <data name="LibraryCardList" xml:space="preserve">
+    <value>Library Card List</value>
+  </data>
+  <data name="LibraryCardId" xml:space="preserve">
+    <value>Library Card ID</value>
+  </data>
+  <data name="Valid" xml:space="preserve">
+    <value>Valid</value>
+  </data>
+  <data name="FoundReturnedSlips" xml:space="preserve">
+    <value>Found {0} returned slips</value>
+  </data>
+  <data name="ReturnDate" xml:space="preserve">
+    <value>Return Date</value>
+  </data>
+  <data name="RequestStatus_Pending" xml:space="preserve">
+    <value>PENDING</value>
+  </data>
+  <data name="RequestStatus_Approved" xml:space="preserve">
+    <value>APPROVED</value>
+  </data>
+  <data name="RequestStatus_Rejected" xml:space="preserve">
+    <value>REJECTED</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>TOTAL</value>
+  </data>
+  <data name="FromDate" xml:space="preserve">
+    <value>From date</value>
+  </data>
+  <data name="ToDate" xml:space="preserve">
+    <value>To date</value>
+  </data>
+  <data name="ViewReport" xml:space="preserve">
+    <value>View Report</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="StatisticsFrom" xml:space="preserve">
+    <value>Statistics from</value>
+  </data>
+  <data name="To" xml:space="preserve">
+    <value>to</value>
+  </data>
+  <data name="TotalRequests" xml:space="preserve">
+    <value>Total Requests</value>
+  </data>
+  <data name="StatusStatistics" xml:space="preserve">
+    <value>Status Statistics</value>
+  </data>
+  <data name="Rate" xml:space="preserve">
+    <value>Rate</value>
+  </data>
+  <data name="NoData" xml:space="preserve">
+    <value>No data</value>
+  </data>
+  <data name="DailyChart" xml:space="preserve">
+    <value>Daily Chart</value>
+  </data>
+  <data name="Top10RequestedBooks" xml:space="preserve">
+    <value>Top 10 Most Requested Books</value>
+  </data>
+  <data name="RequestCount" xml:space="preserve">
+    <value>Request Count</value>
+  </data>
+  <data name="TotalBorrowed" xml:space="preserve">
+    <value>Total Borrowed</value>
+  </data>
+  <data name="NoBookDataInRange" xml:space="preserve">
+    <value>No book data in this time range</value>
+  </data>
+  <data name="PrintReport" xml:space="preserve">
+    <value>Print Report</value>
+  </data>
+  <data name="ExportExcel" xml:space="preserve">
+    <value>Export Excel</value>
+  </data>
+  <data name="SelectTimeRange" xml:space="preserve">
+    <value>Please select a time range to view the report</value>
+  </data>
+  <data name="Reader_HomePage" xml:space="preserve">
+    <value>Home Page</value>
+  </data>
+  <data name="Reader_BookLookup" xml:space="preserve">
+    <value>Book Lookup</value>
+  </data>
+  <data name="Reader_SearchByImage" xml:space="preserve">
+    <value>Search by Image</value>
+  </data>
+  <data name="Reader_LoanHistory" xml:space="preserve">
+    <value>Loan History</value>
+  </data>
+  <data name="Reader_RequestBook" xml:space="preserve">
+    <value>Request Book</value>
+  </data>
+  <data name="Reader_Notifications" xml:space="preserve">
+    <value>Notifications</value>
+  </data>
+  <data name="Reader_PersonalInfo" xml:space="preserve">
+    <value>Personal Information</value>
+  </data>
+  <data name="Reader_Logout" xml:space="preserve">
+    <value>Logout</value>
+  </data>
+  <data name="Reader_WelcomeHeader" xml:space="preserve">
+    <value>Welcome to the Library!</value>
+  </data>
+  <data name="Reader_WelcomeMessage" xml:space="preserve">
+    <value>Explore a rich collection of books and manage your loans with ease.</value>
+  </data>
+  <data name="Reader_LookupNow" xml:space="preserve">
+    <value>Look up books now</value>
+  </data>
+  <data name="Reader_BooksOnLoan" xml:space="preserve">
+    <value>Books on Loan</value>
+  </data>
+  <data name="Reader_OverdueBooks" xml:space="preserve">
+    <value>Overdue Books</value>
+  </data>
+  <data name="Reader_ViewDetails" xml:space="preserve">
+    <value>View Details</value>
+  </data>
+  <data name="Reader_Great" xml:space="preserve">
+    <value>Great!</value>
+  </data>
+  <data name="Reader_ReaderInfo" xml:space="preserve">
+    <value>Reader Information</value>
+  </data>
+  <data name="Reader_ReaderName" xml:space="preserve">
+    <value>Reader Name</value>
+  </data>
+  <data name="Reader_PhoneNumber" xml:space="preserve">
+    <value>Phone Number</value>
+  </data>
+  <data name="Reader_Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Reader_Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="Reader_LibraryCard" xml:space="preserve">
+    <value>Library Card</value>
+  </data>
+  <data name="Reader_CardNumber" xml:space="preserve">
+    <value>Card Number</value>
+  </data>
+  <data name="Reader_StartDate" xml:space="preserve">
+    <value>Start Date</value>
+  </data>
+  <data name="Reader_EndDate" xml:space="preserve">
+    <value>End Date</value>
+  </data>
+  <data name="Reader_CardExpiringWarning" xml:space="preserve">
+    <value>Card is expiring soon! Please renew.</value>
+  </data>
+  <data name="Reader_Hello" xml:space="preserve">
+    <value>Hello</value>
+  </data>
+  <data name="Lookup_AllCategories" xml:space="preserve">
+    <value>-- All Categories --</value>
+  </data>
+  <data name="Lookup_AllAuthors" xml:space="preserve">
+    <value>-- All Authors --</value>
+  </data>
+  <data name="Lookup_SearchResults" xml:space="preserve">
+    <value>Search Results ({0} books)</value>
+  </data>
+  <data name="Lookup_Remaining" xml:space="preserve">
+    <value>{0} remaining</value>
+  </data>
+  <data name="Lookup_RequestLoan" xml:space="preserve">
+    <value>Request Loan</value>
+  </data>
+  <data name="Lookup_FindInLibrary" xml:space="preserve">
+    <value>Search in the library's collection</value>
+  </data>
+  <data name="Lookup_EnterBookTitle" xml:space="preserve">
+    <value>Enter book title...</value>
+  </data>
+  <data name="ImageSearch_Title" xml:space="preserve">
+    <value>Search by Image</value>
+  </data>
+  <data name="ImageSearch_Subtitle" xml:space="preserve">
+    <value>Take a picture of the book cover for a quick search in the library</value>
+  </data>
+  <data name="ImageSearch_Available" xml:space="preserve">
+    <value>Available</value>
+  </data>
+  <data name="ImageSearch_LowStock" xml:space="preserve">
+    <value>Low Stock</value>
+  </data>
+  <data name="ImageSearch_OutOfStock" xml:space="preserve">
+    <value>Out of Stock</value>
+  </data>
+  <data name="ImageSearch_UploadBoxTitle" xml:space="preserve">
+    <value>Take or Choose a Cover Image</value>
+  </data>
+  <data name="ImageSearch_DragDrop" xml:space="preserve">
+    <value>Drag and drop image here or</value>
+  </data>
+  <data name="ImageSearch_ChooseFile" xml:space="preserve">
+    <value>Choose File</value>
+  </data>
+  <data name="ImageSearch_SupportedFormats" xml:space="preserve">
+    <value>Supports: JPG, PNG, BMP, TIFF (max 10MB)</value>
+  </data>
+  <data name="ImageSearch_TakePhoto" xml:space="preserve">
+    <value>Take Photo</value>
+  </data>
+  <data name="ImageSearch_SelectedImage" xml:space="preserve">
+    <value>Selected Image</value>
+  </data>
+  <data name="ImageSearch_SearchButton" xml:space="preserve">
+    <value>Search Book</value>
+  </data>
+  <data name="ImageSearch_InstructionsTitle" xml:space="preserve">
+    <value>Instructions</value>
+  </data>
+  <data name="ImageSearch_Step1_Title" xml:space="preserve">
+    <value>Select Cover Image</value>
+  </data>
+  <data name="ImageSearch_Step1_Desc" xml:space="preserve">
+    <value>Take a photo or choose from your device.</value>
+  </data>
+  <data name="ImageSearch_Step2_Title" xml:space="preserve">
+    <value>AI Analyzes Image</value>
+  </data>
+  <data name="ImageSearch_Step2_Desc" xml:space="preserve">
+    <value>The system automatically recognizes the book title and author.</value>
+  </data>
+  <data name="ImageSearch_Step3_Title" xml:space="preserve">
+    <value>View Results</value>
+  </data>
+  <data name="ImageSearch_Step3_Desc" xml:space="preserve">
+    <value>Displays a list of matching books with their status.</value>
+  </data>
+  <data name="ImageSearch_Step4_Title" xml:space="preserve">
+    <value>Borrow Book Now</value>
+  </data>
+  <data name="ImageSearch_Step4_Desc" xml:space="preserve">
+    <value>Create a loan request directly from the results.</value>
+  </data>
+  <data name="ImageSearch_Tip" xml:space="preserve">
+    <value>Tip: Take a straight-on photo of the book cover with good lighting and clear text for the best results.</value>
+  </data>
+  <data name="ImageSearch_ResultsTitle" xml:space="preserve">
+    <value>Search Results</value>
+  </data>
+  <data name="ImageSearch_ClearResults" xml:space="preserve">
+    <value>Clear Results</value>
+  </data>
+  <data name="ImageSearch_OCRInfoTitle" xml:space="preserve">
+    <value>OCR Information</value>
+  </data>
+  <data name="ImageSearch_BookTitle" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="ImageSearch_Author" xml:space="preserve">
+    <value>Author</value>
+  </data>
+  <data name="ImageSearch_Confidence" xml:space="preserve">
+    <value>Confidence</value>
+  </data>
+  <data name="ImageSearch_MatchingBooksTitle" xml:space="preserve">
+    <value>Matching Books</value>
+  </data>
+  <data name="ImageSearch_NoResults" xml:space="preserve">
+    <value>No Matching Books Found</value>
+  </data>
+  <data name="ImageSearch_NoResultsSuggestion" xml:space="preserve">
+    <value>Please try a different image or use the manual search.</value>
+  </data>
+  <data name="ImageSearch_ManualSearch" xml:space="preserve">
+    <value>Manual Search</value>
+  </data>
+  <data name="ImageSearch_Loading" xml:space="preserve">
+    <value>Processing...</value>
+  </data>
+  <data name="ImageSearch_LoadingWait" xml:space="preserve">
+    <value>Please wait a moment.</value>
+  </data>
+  <data name="ImageSearch_InvalidFile" xml:space="preserve">
+    <value>Invalid file type. Please select an image.</value>
+  </data>
+  <data name="ImageSearch_FileTooLarge" xml:space="preserve">
+    <value>File is too large. Maximum size is 10MB.</value>
+  </data>
+  <data name="ImageSearch_SelectImage" xml:space="preserve">
+    <value>Please select an image to search.</value>
+  </data>
+  <data name="ImageSearch_SearchError" xml:space="preserve">
+    <value>An error occurred during the search.</value>
+  </data>
+  <data name="ImageSearch_ConnectionError" xml:space="preserve">
+    <value>Could not connect to the server. Please check your connection.</value>
+  </data>
+  <data name="ImageSearch_Unrecognized" xml:space="preserve">
+    <value>Unrecognized</value>
+  </data>
+  <data name="ImageSearch_Category" xml:space="preserve">
+    <value>Category:</value>
+  </data>
+  <data name="ImageSearch_MatchReason" xml:space="preserve">
+    <value>Match Reason:</value>
+  </data>
+  <data name="ImageSearch_ViewDetails" xml:space="preserve">
+    <value>View Details</value>
+  </data>
+  <data name="ImageSearch_Borrow" xml:space="preserve">
+    <value>Borrow</value>
+  </data>
+  <data name="ImageSearch_Reserve" xml:space="preserve">
+    <value>Reserve</value>
+  </data>
+  <data name="ImageSearch_NotAvailable" xml:space="preserve">
+    <value>Not Available</value>
+  </data>
+  <data name="ImageSearch_BorrowError" xml:space="preserve">
+    <value>Error processing borrow request.</value>
+  </data>
+  <data name="ImageSearch_BorrowRequestError" xml:space="preserve">
+    <value>Could not create borrow request.</value>
+  </data>
+  <data name="LoanHistory_Title" xml:space="preserve">
+    <value>Loan History</value>
+  </data>
+  <data name="LoanHistory_Subtitle" xml:space="preserve">
+    <value>Track your book borrowing and return history</value>
+  </data>
+  <data name="LoanHistory_TotalSlips" xml:space="preserve">
+    <value>Total Slips</value>
+  </data>
+  <data name="LoanHistory_TotalBooksBorrowed" xml:space="preserve">
+    <value>Total Books Borrowed</value>
+  </data>
+  <data name="LoanHistory_Returned" xml:space="preserve">
+    <value>Returned</value>
+  </data>
+  <data name="LoanHistory_OnLoan" xml:space="preserve">
+    <value>On Loan</value>
+  </data>
+  <data name="LoanHistory_SlipNo" xml:space="preserve">
+    <value>Slip #</value>
+  </data>
+  <data name="LoanHistory_BorrowDate" xml:space="preserve">
+    <value>Borrow Date</value>
+  </data>
+  <data name="LoanHistory_Librarian" xml:space="preserve">
+    <value>Librarian</value>
+  </data>
+  <data name="LoanHistory_DueDate" xml:space="preserve">
+    <value>Due Date</value>
+  </data>
+  <data name="LoanHistory_Status_Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="LoanHistory_Status_Overdue" xml:space="preserve">
+    <value>Overdue</value>
+  </data>
+  <data name="LoanHistory_Status_OnLoan" xml:space="preserve">
+    <value>On Loan</value>
+  </data>
+  <data name="LoanHistory_Book" xml:space="preserve">
+    <value>Book</value>
+  </data>
+  <data name="LoanHistory_Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="LoanHistory_Author" xml:space="preserve">
+    <value>Author</value>
+  </data>
+  <data name="LoanHistory_Quantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="LoanHistory_Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="LoanHistory_Action" xml:space="preserve">
+    <value>Action</value>
+  </data>
+  <data name="LoanHistory_ViewBookDetails" xml:space="preserve">
+    <value>View book details</value>
+  </data>
+  <data name="LoanHistory_Alert_Note" xml:space="preserve">
+    <value>Note</value>
+  </data>
+  <data name="LoanHistory_Alert_Overdue" xml:space="preserve">
+    <value>This loan slip has overdue books.</value>
+  </data>
+  <data name="LoanHistory_DaysOverdue" xml:space="preserve">
+    <value>Days overdue: {0}</value>
+  </data>
+  <data name="LoanHistory_Alert_DueSoon" xml:space="preserve">
+    <value>Due Soon:</value>
+  </data>
+  <data name="LoanHistory_Alert_Info" xml:space="preserve">
+    <value>Info:</value>
+  </data>
+  <data name="LoanHistory_DaysRemaining" xml:space="preserve">
+    <value>{0} days left to return.</value>
+  </data>
+  <data name="LoanHistory_ReturnPrompt" xml:space="preserve">
+    <value>Please prepare to return the books on time.</value>
+  </data>
+  <data name="LoanHistory_Empty_Title" xml:space="preserve">
+    <value>No Loan History Yet</value>
+  </data>
+  <data name="LoanHistory_Empty_Message" xml:space="preserve">
+    <value>Start exploring the library and borrow your first book!</value>
+  </data>
+  <data name="LoanHistory_Empty_Action" xml:space="preserve">
+    <value>Search for Books Now</value>
+  </data>
+  <data name="LoanHistory_Status_Returned" xml:space="preserve">
+    <value>Returned</value>
+  </data>
+  <data name="RequestBook_Title" xml:space="preserve">
+    <value>Book Requests</value>
+  </data>
+  <data name="RequestBook_Subtitle" xml:space="preserve">
+    <value>Manage your online book loan requests</value>
+  </data>
+  <data name="RequestBook_CreateNew" xml:space="preserve">
+    <value>Create New Request</value>
+  </data>
+  <data name="RequestBook_Stats_Pending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="RequestBook_Stats_Approved" xml:space="preserve">
+    <value>Approved</value>
+  </data>
+  <data name="RequestBook_Stats_Rejected" xml:space="preserve">
+    <value>Rejected</value>
+  </data>
+  <data name="RequestBook_Stats_SlipCreated" xml:space="preserve">
+    <value>Slip Created</value>
+  </data>
+  <data name="RequestBook_Filter_All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="RequestBook_Filter_Pending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="RequestBook_Filter_Approved" xml:space="preserve">
+    <value>Approved</value>
+  </data>
+  <data name="RequestBook_Filter_Rejected" xml:space="preserve">
+    <value>Rejected</value>
+  </data>
+  <data name="RequestBook_Card_RequestNo" xml:space="preserve">
+    <value>Request #</value>
+  </data>
+  <data name="RequestBook_Quantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="RequestBook_BooksUnit" xml:space="preserve">
+    <value>book(s)</value>
+  </data>
+  <data name="RequestBook_CreatedDate" xml:space="preserve">
+    <value>Created Date</value>
+  </data>
+  <data name="RequestBook_BorrowDate" xml:space="preserve">
+    <value>Desired Borrow Date</value>
+  </data>
+  <data name="RequestBook_ReturnDate" xml:space="preserve">
+    <value>Estimated Return Date</value>
+  </data>
+  <data name="RequestBook_Reason" xml:space="preserve">
+    <value>Reason for borrowing</value>
+  </data>
+  <data name="RequestBook_ProcessedDate" xml:space="preserve">
+    <value>Processed Date</value>
+  </data>
+  <data name="RequestBook_LibrarianNote" xml:space="preserve">
+    <value>Librarian's Note</value>
+  </data>
+  <data name="RequestBook_Action_Cancel" xml:space="preserve">
+    <value>Cancel Request</value>
+  </data>
+  <data name="RequestBook_Action_ViewSlip" xml:space="preserve">
+    <value>View Loan Slip</value>
+  </data>
+  <data name="RequestBook_Action_ViewBook" xml:space="preserve">
+    <value>View Book</value>
+  </data>
+  <data name="RequestBook_Empty_Title" xml:space="preserve">
+    <value>No Book Requests Yet</value>
+  </data>
+  <data name="RequestBook_Empty_Message" xml:space="preserve">
+    <value>Create your first book loan request.</value>
+  </data>
+  <data name="RequestBook_ConfirmCancel" xml:space="preserve">
+    <value>Are you sure you want to cancel this request?</value>
+  </data>
+  <data name="RequestBook_Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="RequestBook_CancelError" xml:space="preserve">
+    <value>An error occurred while canceling the request!</value>
+  </data>
+  <data name="RequestStatus_Cancelled" xml:space="preserve">
+    <value>CANCELLED</value>
+  </data>
+  <data name="RequestStatus_SlipCreated" xml:space="preserve">
+    <value>SLIP CREATED</value>
+  </data>
+  <data name="CreateRequest_Title" xml:space="preserve">
+    <value>Create Book Request</value>
+  </data>
+  <data name="CreateRequest_Subtitle" xml:space="preserve">
+    <value>Fill in the information to create an online book loan request</value>
+  </data>
+  <data name="CreateRequest_BackButton" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="CreateRequest_SelectBook" xml:space="preserve">
+    <value>Select book to borrow *</value>
+  </data>
+  <data name="CreateRequest_BookSelected" xml:space="preserve">
+    <value>{0} available</value>
+  </data>
+  <data name="CreateRequest_SelectBookPlaceholder" xml:space="preserve">
+    <value>-- Select book to borrow --</value>
+  </data>
+  <data name="CreateRequest_BookSelectHint" xml:space="preserve">
+    <value>Select a book from the list or</value>
+  </data>
+  <data name="CreateRequest_BookSearchLink" xml:space="preserve">
+    <value>search for a book</value>
+  </data>
+  <data name="CreateRequest_BookOption" xml:space="preserve">
+    <value>{0} - {1} ({2} available)</value>
+  </data>
+  <data name="CreateRequest_Quantity" xml:space="preserve">
+    <value>Loan quantity *</value>
+  </data>
+  <data name="CreateRequest_QuantityUnit" xml:space="preserve">
+    <value>{0} book(s)</value>
+  </data>
+  <data name="CreateRequest_QuantityHint" xml:space="preserve">
+    <value>Maximum 5 books/request</value>
+  </data>
+  <data name="CreateRequest_BorrowDate" xml:space="preserve">
+    <value>Desired borrow date *</value>
+  </data>
+  <data name="CreateRequest_BorrowDateHint" xml:space="preserve">
+    <value>From tomorrow to next 7 days</value>
+  </data>
+  <data name="CreateRequest_ReturnDate" xml:space="preserve">
+    <value>Estimated return date *</value>
+  </data>
+  <data name="CreateRequest_ReturnDateHint" xml:space="preserve">
+    <value>The date you plan to return the book</value>
+  </data>
+  <data name="CreateRequest_Reason" xml:space="preserve">
+    <value>Reason for borrowing</value>
+  </data>
+  <data name="CreateRequest_ReasonPlaceholder" xml:space="preserve">
+    <value>E.g., For thesis research, leisure reading, referencing knowledge...</value>
+  </data>
+  <data name="CreateRequest_ReasonHint" xml:space="preserve">
+    <value>Optional - helps the librarian understand your needs</value>
+  </data>
+  <data name="CreateRequest_NoteTitle" xml:space="preserve">
+    <value>Important Note:</value>
+  </data>
+  <data name="CreateRequest_Note1" xml:space="preserve">
+    <value>The request will be reviewed and approved by the librarian</value>
+  </data>
+  <data name="CreateRequest_Note2" xml:space="preserve">
+    <value>Processing time: 1-2 working days</value>
+  </data>
+  <data name="CreateRequest_Note3" xml:space="preserve">
+    <value>You will receive a notification when the request is approved or rejected</value>
+  </data>
+  <data name="CreateRequest_Note4" xml:space="preserve">
+    <value>Maximum of 3 pending requests at a time</value>
+  </data>
+  <data name="CreateRequest_Note5" xml:space="preserve">
+    <value>You can cancel the request before it is processed</value>
+  </data>
+  <data name="CreateRequest_CancelButton" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="CreateRequest_SubmitButton" xml:space="preserve">
+    <value>Send Request</value>
+  </data>
+  <data name="CreateRequest_Alert_ReturnDate" xml:space="preserve">
+    <value>Return date must be after the borrow date!</value>
+  </data>
+  <data name="CreateRequest_Submitting" xml:space="preserve">
+    <value>Submitting...</value>
+  </data>
+  <data name="Notifications_PageTitle" xml:space="preserve">
+    <value>My Notifications</value>
+  </data>
+  <data name="Notifications_Header" xml:space="preserve">
+    <value>My Notifications</value>
+  </data>
+  <data name="Notifications_Unread" xml:space="preserve">
+    <value>{0} unread</value>
+  </data>
+  <data name="Notifications_Empty_Title" xml:space="preserve">
+    <value>No notifications yet</value>
+  </data>
+  <data name="Notifications_Empty_Message" xml:space="preserve">
+    <value>You will receive notifications about your loan status and other important information here.</value>
+  </data>
+  <data name="Notifications_Level_Urgent" xml:space="preserve">
+    <value>Urgent</value>
+  </data>
+  <data name="Notifications_Level_Important" xml:space="preserve">
+    <value>Important</value>
+  </data>
+  <data name="Notifications_Level_Normal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="Notifications_Level_Low" xml:space="preserve">
+    <value>Low</value>
+  </data>
+  <data name="Notifications_Unread_Tooltip" xml:space="preserve">
+    <value>Unread</value>
+  </data>
+  <data name="Notifications_Action_ViewDetails" xml:space="preserve">
+    <value>View Details</value>
+  </data>
+  <data name="Notifications_Action_MarkAsRead" xml:space="preserve">
+    <value>Mark as read</value>
+  </data>
+  <data name="Notifications_Action_Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Notifications_Delete_Confirm" xml:space="preserve">
+    <value>Are you sure you want to delete this notification?</value>
+  </data>
+  <data name="PersonalInfo_PageTitle" xml:space="preserve">
+    <value>Personal Information</value>
+  </data>
+  <data name="PersonalInfo_Subtitle" xml:space="preserve">
+    <value>Manage your personal and library card information</value>
+  </data>
+  <data name="PersonalInfo_ReaderInfo_Title" xml:space="preserve">
+    <value>Reader Information</value>
+  </data>
+  <data name="PersonalInfo_FullName" xml:space="preserve">
+    <value>Full Name:</value>
+  </data>
+  <data name="PersonalInfo_DOB" xml:space="preserve">
+    <value>Date of Birth:</value>
+  </data>
+  <data name="PersonalInfo_NationalID" xml:space="preserve">
+    <value>National ID:</value>
+  </data>
+  <data name="PersonalInfo_PhoneNumber" xml:space="preserve">
+    <value>Phone Number:</value>
+  </data>
+  <data name="PersonalInfo_Email" xml:space="preserve">
+    <value>Email:</value>
+  </data>
+  <data name="PersonalInfo_Address" xml:space="preserve">
+    <value>Address:</value>
+  </data>
+  <data name="PersonalInfo_AccountInfo_Title" xml:space="preserve">
+    <value>Account Information</value>
+  </data>
+  <data name="PersonalInfo_Username" xml:space="preserve">
+    <value>Username:</value>
+  </data>
+  <data name="PersonalInfo_Role" xml:space="preserve">
+    <value>Role:</value>
+  </data>
+  <data name="PersonalInfo_Role_Reader" xml:space="preserve">
+    <value>Reader</value>
+  </data>
+  <data name="PersonalInfo_LibraryCard_Title" xml:space="preserve">
+    <value>Library Card</value>
+  </data>
+  <data name="PersonalInfo_LibraryCard_LibraryName" xml:space="preserve">
+    <value>University Library</value>
+  </data>
+  <data name="PersonalInfo_LibraryCard_ReaderName" xml:space="preserve">
+    <value>Reader Name</value>
+  </data>
+  <data name="PersonalInfo_LibraryCard_StartDate" xml:space="preserve">
+    <value>START DATE</value>
+  </data>
+  <data name="PersonalInfo_LibraryCard_ExpiryDate" xml:space="preserve">
+    <value>EXPIRY</value>
+  </data>
+  <data name="PersonalInfo_Card_StartDate" xml:space="preserve">
+    <value>Start Date:</value>
+  </data>
+  <data name="PersonalInfo_Card_ExpiryDate" xml:space="preserve">
+    <value>Expiry Date:</value>
+  </data>
+  <data name="PersonalInfo_Card_Status_Valid" xml:space="preserve">
+    <value>Valid</value>
+  </data>
+  <data name="PersonalInfo_Card_Status_Expired" xml:space="preserve">
+    <value>Expired</value>
+  </data>
+  <data name="PersonalInfo_Card_Status_ExpiringSoon" xml:space="preserve">
+    <value>Card is expiring soon! Please renew.</value>
+  </data>
+  <data name="PersonalInfo_ActivityStats_Title" xml:space="preserve">
+    <value>Activity Statistics</value>
+  </data>
+  <data name="PersonalInfo_ActivityStats_TotalBorrowed" xml:space="preserve">
+    <value>Total Books Borrowed</value>
+  </data>
+  <data name="PersonalInfo_ActivityStats_OnLoan" xml:space="preserve">
+    <value>On Loan</value>
+  </data>
+  <data name="PersonalInfo_ActivityStats_Returned" xml:space="preserve">
+    <value>Returned</value>
+  </data>
+  <data name="PersonalInfo_ActivityStats_Overdue" xml:space="preserve">
+    <value>Overdue</value>
+  </data>
+  <data name="PersonalInfo_ActivityStats_ViewHistory" xml:space="preserve">
+    <value>View Detailed History</value>
+  </data>
+  <data name="PersonalInfo_Support_Title" xml:space="preserve">
+    <value>Need help?</value>
+  </data>
+  <data name="PersonalInfo_Support_Message" xml:space="preserve">
+    <value>Contact us if you need help with your account or library card information.</value>
+  </data>
+  <data name="PersonalInfo_Support_Hotline" xml:space="preserve">
+    <value>Hotline</value>
+  </data>
+  <data name="Login_Title" xml:space="preserve">
+    <value>Login</value>
+  </data>
+  <data name="Login_NoAccount" xml:space="preserve">
+    <value>Don't have an account?</value>
+  </data>
+  <data name="Login_SignUp" xml:space="preserve">
+    <value>Sign up now</value>
+  </data>
+  <data name="Login_Username" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="Login_Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Login_UsernamePlaceholder" xml:space="preserve">
+    <value>Enter username</value>
+  </data>
+  <data name="Login_PasswordPlaceholder" xml:space="preserve">
+    <value>Enter password</value>
+  </data>
+  <data name="Login_LoginButton" xml:space="preserve">
+    <value>Log in</value>
+  </data>
+  <data name="Login_InvalidAccount" xml:space="preserve">
+    <value>Incorrect username or password!!!</value>
+  </data>
+  <data name="Login_InvalidRole" xml:space="preserve">
+    <value>Invalid role!!!</value>
+  </data>
+  <data name="Register_Title" xml:space="preserve">
+    <value>Sign Up</value>
+  </data>
+  <data name="Register_Subtitle" xml:space="preserve">
+    <value>Create a new reader account</value>
+  </data>
+  <data name="Register_HasAccount" xml:space="preserve">
+    <value>Already have an account?</value>
+  </data>
+  <data name="Register_LoginLink" xml:space="preserve">
+    <value>Log in</value>
+  </data>
+  <data name="Register_FullName" xml:space="preserve">
+    <value>Full Name</value>
+  </data>
+  <data name="Register_FullNamePlaceholder" xml:space="preserve">
+    <value>Enter your full name</value>
+  </data>
+  <data name="Register_Gender" xml:space="preserve">
+    <value>Gender</value>
+  </data>
+  <data name="Register_Gender_Male" xml:space="preserve">
+    <value>Male</value>
+  </data>
+  <data name="Register_Gender_Female" xml:space="preserve">
+    <value>Female</value>
+  </data>
+  <data name="Register_DOB" xml:space="preserve">
+    <value>Date of Birth</value>
+  </data>
+  <data name="Register_NationalID" xml:space="preserve">
+    <value>National ID</value>
+  </data>
+  <data name="Register_NationalIDPlaceholder" xml:space="preserve">
+    <value>Enter your National ID number</value>
+  </data>
+  <data name="Register_Address" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="Register_AddressPlaceholder" xml:space="preserve">
+    <value>Enter your address</value>
+  </data>
+  <data name="Register_PhoneNumber" xml:space="preserve">
+    <value>Phone Number</value>
+  </data>
+  <data name="Register_PhoneNumberPlaceholder" xml:space="preserve">
+    <value>Enter your phone number</value>
+  </data>
+  <data name="Register_Email" xml:space="preserve">
+    <value>Email</value>
+  </data>
+  <data name="Register_EmailPlaceholder" xml:space="preserve">
+    <value>Enter your email</value>
+  </data>
+  <data name="Register_Username" xml:space="preserve">
+    <value>Username</value>
+  </data>
+  <data name="Register_UsernamePlaceholder" xml:space="preserve">
+    <value>Choose a username</value>
+  </data>
+  <data name="Register_Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="Register_PasswordPlaceholder" xml:space="preserve">
+    <value>Create a password</value>
+  </data>
+  <data name="Register_ConfirmPassword" xml:space="preserve">
+    <value>Confirm Password</value>
+  </data>
+  <data name="Register_ConfirmPasswordPlaceholder" xml:space="preserve">
+    <value>Confirm your password</value>
+  </data>
+  <data name="Register_SubmitButton" xml:space="preserve">
+    <value>Create Account</value>
+  </data>
+  <data name="Register_Success" xml:space="preserve">
+    <value>Registration successful! Please log in.</value>
+  </data>
+  <data name="Register_UsernameExists" xml:space="preserve">
+    <value>This username already exists. Please choose another one.</value>
+  </data>
+  <data name="Register_EmailExists" xml:space="preserve">
+    <value>An account with this email already exists.</value>
+  </data>
+  <data name="Register_PasswordMismatch" xml:space="preserve">
+    <value>Passwords do not match.</value>
+  </data>
+  <data name="Register_Error" xml:space="preserve">
+    <value>An error occurred during registration. Please try again.</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="BorrowedQuantity" xml:space="preserve">
+    <value>Borrowed Quantity</value>
+  </data>
+  <data name="ReturnRequest_Title" xml:space="preserve">
+    <value>Book Return Request</value>
+  </data>
+  <data name="ReturnRequest_NoBooks" xml:space="preserve">
+    <value>You have no books currently on loan to request a return.</value>
+  </data>
+  <data name="ReturnRequest_CreateRequest" xml:space="preserve">
+    <value>Create Return Request</value>
+  </data>
+  <data name="ReturnRequest_ConfirmReturn" xml:space="preserve">
+    <value>Confirm Book Return</value>
+  </data>
+  <data name="ReturnRequest_ConfirmMessage" xml:space="preserve">
+    <value>Are you sure you want to create a return request for:</value>
+  </data>
+  <data name="ReturnRequest_ReasonLabel" xml:space="preserve">
+    <value>Reason for return</value>
+  </data>
+  <data name="ReturnRequest_ReasonPlaceholder" xml:space="preserve">
+    <value>Enter reason (optional)...</value>
+  </data>
+  <data name="RequestType_Borrow" xml:space="preserve">
+    <value>Borrow Requests</value>
+  </data>
+  <data name="RequestType_Return" xml:space="preserve">
+    <value>Return Requests</value>
+  </data>
+  <data name="Filter_SlipCreated" xml:space="preserve">
+    <value>Slip Created</value>
+  </data>
+  <data name="ReturnRequestList" xml:space="preserve">
+    <value>Return Request List</value>
+  </data>
+  <data name="BorrowRequestList" xml:space="preserve">
+    <value>Borrow Request List</value>
+  </data>
+  <data name="Requests" xml:space="preserve">
+    <value>requests</value>
+  </data>
+  <data name="ReturnQuantity" xml:space="preserve">
+    <value>Return Quantity</value>
+  </data>
+  <data name="BorrowQuantity" xml:space="preserve">
+    <value>Borrow Quantity</value>
+  </data>
+  <data name="CreationDate" xml:space="preserve">
+    <value>Creation Date</value>
+  </data>
+  <data name="ReturnDeadline" xml:space="preserve">
+    <value>Return Deadline</value>
+  </data>
+  <data name="InStock" xml:space="preserve">
+    <value>In Stock</value>
+  </data>
+  <data name="BooksUnit" xml:space="preserve">
+    <value>book(s)</value>
+  </data>
+  <data name="Action_ViewDetail" xml:space="preserve">
+    <value>View Detail</value>
+  </data>
+  <data name="Action_Approve" xml:space="preserve">
+    <value>Approve</value>
+  </data>
+  <data name="Action_Reject" xml:space="preserve">
+    <value>Reject</value>
+  </data>
+  <data name="Action_ViewSlip" xml:space="preserve">
+    <value>View Slip</value>
+  </data>
+  <data name="NoRequestsFound" xml:space="preserve">
+    <value>No requests found</value>
+  </data>
+  <data name="NoRequestsInSystem_CurrentFilter" xml:space="preserve">
+    <value>There are no requests matching the current filter.</value>
+  </data>
+  <data name="ApproveBorrowRequest_Title" xml:space="preserve">
+    <value>Approve Borrow Request</value>
+  </data>
+  <data name="ApproveNote_Label" xml:space="preserve">
+    <value>Notes (optional)</value>
+  </data>
+  <data name="ApproveNote_Placeholder" xml:space="preserve">
+    <value>Enter note...</value>
+  </data>
+  <data name="RejectBorrowRequest_Title" xml:space="preserve">
+    <value>Reject Borrow Request</value>
+  </data>
+  <data name="RejectReason_Label" xml:space="preserve">
+    <value>Reason for rejection</value>
+  </data>
+  <data name="RejectReason_Placeholder" xml:space="preserve">
+    <value>Enter reason for rejection...</value>
+  </data>
+  <data name="ApproveReturnRequest_Title" xml:space="preserve">
+    <value>Approve Return Request</value>
+  </data>
+  <data name="ApproveReturnRequest_Confirm" xml:space="preserve">
+    <value>Are you sure you want to confirm the reader has returned the book and update the stock quantity?</value>
+  </data>
+  <data name="RejectReturnRequest_Title" xml:space="preserve">
+    <value>Reject Return Request</value>
+  </data>
+  <data name="FilterRequests" xml:space="preserve">
+    <value>Filter Requests</value>
+  </data>
+  <data name="AllRequests" xml:space="preserve">
+    <value>All Requests</value>
+  </data>
+  <data name="RequestType" xml:space="preserve">
+    <value>Request Type</value>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="RelevantDate" xml:space="preserve">
+    <value>Relevant Date</value>
+  </data>
+  <data name="BorrowRequestStats" xml:space="preserve">
+    <value>Borrow Request Stats</value>
+  </data>
+  <data name="ReturnRequestStats" xml:space="preserve">
+    <value>Return Request Stats</value>
+  </data>
+  <data name="BookStatus_InStock" xml:space="preserve">
+    <value>In Stock</value>
+  </data>
+  <data name="BookStatus_LowStock" xml:space="preserve">
+    <value>Low Stock</value>
+  </data>
+  <data name="BookStatus_OutOfStock" xml:space="preserve">
+    <value>Out of Stock</value>
+  </data>
+  <data name="Lookup_OnlyShowAvailable" xml:space="preserve">
+    <value>Only show available books</value>
+  </data>
+  <data name="Reader_MyRequests" xml:space="preserve">
+    <value>My Requests</value>
+  </data>
+  <data name="Reader_RequestBorrow" xml:space="preserve">
+    <value>Request Borrow</value>
+  </data>
+</root>

@@ -1,0 +1,202 @@
+@model List<QuanLyThuVien.Models.ThongBao>
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using QuanLyThuVien.Resources
+@inject IStringLocalizer<SharedResource> Localizer
+@{
+    ViewData["Title"] = Localizer["Notifications_PageTitle"];
+    Layout = "~/Views/Shared/_LayoutDocGia.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-bell"></i> @Localizer["Notifications_Header"]
+                        @if (ViewBag.SoThongBaoChuaDoc > 0)
+                        {
+                            <span class="badge bg-warning ms-2">@string.Format(Localizer["Notifications_Unread"], ViewBag.SoThongBaoChuaDoc)</span>
+                        }
+                    </h4>
+                </div>
+                <div class="card-body">
+                    @if (Model == null || !Model.Any())
+                    {
+                        <div class="alert alert-info text-center">
+                            <i class="bi bi-info-circle display-1 mb-3"></i>
+                            <h5>@Localizer["Notifications_Empty_Title"]</h5>
+                            <p class="mb-0">@Localizer["Notifications_Empty_Message"]</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="notification-list">
+                            @foreach (var thongBao in Model)
+                            {
+                                <div class="notification-item @(thongBao.DaDoc ? "read" : "unread") mb-3 p-3 border rounded">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="notification-content flex-grow-1">
+                                            <div class="d-flex align-items-center mb-2">
+                                                <span class="notification-icon me-2">
+                                                    @switch (thongBao.LoaiThongBao)
+                                                    {
+                                                        case "SapHetHan":
+                                                            <i class="bi bi-clock text-warning"></i>
+                                                            break;
+                                                        case "QuaHan":
+                                                            <i class="bi bi-exclamation-triangle text-danger"></i>
+                                                            break;
+                                                        case "ThongTin":
+                                                            <i class="bi bi-info-circle text-info"></i>
+                                                            break;
+                                                        case "CanhBao":
+                                                            <i class="bi bi-exclamation-circle text-danger"></i>
+                                                            break;
+                                                        default:
+                                                            <i class="bi bi-bell text-primary"></i>
+                                                            break;
+                                                    }
+                                                </span>
+                                                <h6 class="mb-0 fw-bold @(thongBao.DaDoc ? "" : "text-primary")">
+                                                    @thongBao.TieuDe
+                                                </h6>
+                                                <span class="badge ms-2 @(GetMucDoBadgeClass(thongBao.MucDo))">
+                                                    @GetLocalizedMucDo(thongBao.MucDo)
+                                                </span>
+                                            </div>
+                                            
+                                            <p class="notification-text mb-2 @(thongBao.DaDoc ? "text-muted" : "")">
+                                                @(thongBao.NoiDung.Length > 150 ? thongBao.NoiDung.Substring(0, 150) + "..." : thongBao.NoiDung)
+                                            </p>
+                                            
+                                            <small class="text-muted">
+                                                <i class="bi bi-calendar"></i> @thongBao.NgayTao.ToString("dd/MM/yyyy HH:mm")
+                                            </small>
+                                        </div>
+                                        
+                                        <div class="notification-actions ms-3">
+                                            @if (!thongBao.DaDoc)
+                                            {
+                                                <div class="unread-indicator bg-primary rounded-circle" 
+                                                     style="width: 10px; height: 10px;" title="@Localizer["Notifications_Unread_Tooltip"]"></div>
+                                            }
+                                            <div class="dropdown">
+                                                <button class="btn btn-link btn-sm" type="button" 
+                                                        data-bs-toggle="dropdown">
+                                                    <i class="bi bi-three-dots-vertical"></i>
+                                                </button>
+                                                <ul class="dropdown-menu">
+                                                    <li>
+                                                        <a class="dropdown-item" href="@Url.Action("Details", new { id = thongBao.ID_ThongBao })">
+                                                            <i class="bi bi-eye"></i> @Localizer["Notifications_Action_ViewDetails"]
+                                                        </a>
+                                                    </li>
+                                                    @if (!thongBao.DaDoc)
+                                                    {
+                                                        <li>
+                                                            <a class="dropdown-item mark-read-btn" href="#" data-id="@thongBao.ID_ThongBao">
+                                                                <i class="bi bi-check"></i> @Localizer["Notifications_Action_MarkAsRead"]
+                                                            </a>
+                                                        </li>
+                                                    }
+                                                    <li><hr class="dropdown-divider"></li>
+                                                    <li>
+                                                        <form method="post" action="@Url.Action("Delete")" class="d-inline">
+                                                            <input type="hidden" name="id" value="@thongBao.ID_ThongBao" />
+                                                            <button type="submit" class="dropdown-item text-danger" 
+                                                                    onclick="return confirm('@Localizer["Notifications_Delete_Confirm"]')">
+                                                                <i class="bi bi-trash"></i> @Localizer["Notifications_Action_Delete"]
+                                                            </button>
+                                                        </form>
+                                                    </li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetMucDoBadgeClass(string mucDo)
+    {
+        return mucDo switch
+        {
+            "Khan Cap" => "bg-danger",
+            "Quan Trong" => "bg-warning",
+            "Thong" => "bg-info",
+            "Thap" => "bg-secondary",
+            _ => "bg-secondary"
+        };
+    }
+
+    string GetLocalizedMucDo(string mucDo)
+    {
+        return mucDo switch
+        {
+            "Khan Cap" => Localizer["Notifications_Level_Urgent"],
+            "Quan Trong" => Localizer["Notifications_Level_Important"],
+            "Thong" => Localizer["Notifications_Level_Normal"],
+            "Thap" => Localizer["Notifications_Level_Low"],
+            _ => mucDo
+        };
+    }
+}
+
+<style>
+    .notification-item {
+        transition: all 0.3s ease;
+        border-left: 4px solid transparent;
+    }
+    
+    .notification-item.unread {
+        background-color: #f8f9fa;
+        border-left-color: #0d6efd;
+    }
+    
+    .notification-item.read {
+        opacity: 0.8;
+    }
+    
+    .notification-item:hover {
+        background-color: #e9ecef;
+        cursor: pointer;
+    }
+    
+    .notification-icon {
+        width: 20px;
+        text-align: center;
+    }
+    
+    .unread-indicator {
+        margin-top: 5px;
+    }
+</style>
+
+<script>
+    $(document).ready(function() {
+        // Xử lý đánh dấu đã đọc
+        $('.mark-read-btn').click(function(e) {
+            e.preventDefault();
+            var thongBaoId = $(this).data('id');
+            var $item = $('.notification-item[data-id="' + thongBaoId + '"]');
+            
+            $.post('@Url.Action("MarkAsRead")', { id: thongBaoId }, function(response) {
+                if (response.success) {
+                    $item.removeClass('unread').addClass('read');
+                    $item.find('.unread-indicator').remove();
+                    $item.find('.mark-read-btn').parent().remove();
+                    location.reload();
+                }
+            });
+        });
+    });
+</script> 

@@ -1,0 +1,343 @@
+﻿@model BaoCaoTongHop
+@using QuanLyThuVien.Controllers
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using QuanLyThuVien.Resources
+@inject IViewLocalizer Localizer
+@inject IStringLocalizer<SharedResource> SharedLocalizer
+
+@{
+    ViewData["Title"] = SharedLocalizer["Reporting"];
+    var currentUserRole = LoginController.layout?.VaiTro ?? "";
+}
+
+<main class="pt-2">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary">
+            <i class="bi bi-graph-up"></i> @SharedLocalizer["LibraryStatsReport"]
+        </h2>
+        <div>
+            <span class="badge bg-secondary">@currentUserRole</span>
+            <small class="text-muted ms-2">@SharedLocalizer["Updated"]: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</small>
+        </div>
+    </div>
+
+    @if (TempData["error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <strong>Lỗi:</strong> @TempData["error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- 1. THỐNG KÊ TỔNG QUAN -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-pie-chart"></i> @SharedLocalizer["OverviewStats"]</h5>
+                </div>
+                <div class="card-body">
+                                         <div class="row text-center">
+                         <div class="col-md-3 col-6 mb-3">
+                             <div class="border rounded p-3 h-100">
+                                 <i class="bi bi-book text-primary display-6"></i>
+                                 <h4 class="text-primary mt-2">@(Model?.ThongKeTongQuan?.TongSoSach ?? 0)</h4>
+                                 <small class="text-muted">@SharedLocalizer["TotalBooks"]</small>
+                             </div>
+                         </div>
+                         <div class="col-md-3 col-6 mb-3">
+                             <div class="border rounded p-3 h-100">
+                                 <i class="bi bi-people text-success display-6"></i>
+                                 <h4 class="text-success mt-2">@(Model?.ThongKeTongQuan?.TongSoDocGia ?? 0)</h4>
+                                 <small class="text-muted">@SharedLocalizer["TotalReaders"]</small>
+                             </div>
+                         </div>
+                         <div class="col-md-3 col-6 mb-3">
+                             <div class="border rounded p-3 h-100">
+                                 <i class="bi bi-file-earmark-text text-info display-6"></i>
+                                 <h4 class="text-info mt-2">@(Model?.ThongKeTongQuan?.TongSoPhieuMuon ?? 0)</h4>
+                                 <small class="text-muted">@SharedLocalizer["TotalLoanSlips"]</small>
+                             </div>
+                         </div>
+                         <div class="col-md-3 col-6 mb-3">
+                             <div class="border rounded p-3 h-100">
+                                 <i class="bi bi-exclamation-triangle text-warning display-6"></i>
+                                 <h4 class="text-warning mt-2">@(Model?.ThongKeTongQuan?.SoLuongPhieuQuaHan ?? 0)</h4>
+                                 <small class="text-muted">@SharedLocalizer["OverdueSlips"]</small>
+                             </div>
+                         </div>
+                     </div>
+                    
+                    <hr>
+                    
+                    <div class="row">
+                                                 <div class="col-md-6">
+                             <h6 class="text-muted">@SharedLocalizer["LoanSlipStatus"]</h6>
+                             <div class="d-flex justify-content-between">
+                                 <span>@SharedLocalizer["OnLoan"]: <strong class="text-primary">@(Model?.ThongKeTongQuan?.SoPhieuDangMuon ?? 0)</strong></span>
+                                 <span>@SharedLocalizer["Returned"]: <strong class="text-success">@(Model?.ThongKeTongQuan?.SoPhieuDaTra ?? 0)</strong></span>
+                             </div>
+                         </div>
+                         <div class="col-md-6">
+                             <h6 class="text-muted">@SharedLocalizer["BookStatus"]</h6>
+                             <div class="d-flex justify-content-between">
+                                 <span>@SharedLocalizer["OnLoan"]: <strong class="text-warning">@(Model?.ThongKeTongQuan?.SoSachDangMuon ?? 0)</strong></span>
+                                 <span>@SharedLocalizer["Remaining"]: <strong class="text-success">@(Model?.ThongKeTongQuan?.SoSachConLai ?? 0)</strong></span>
+                             </div>
+                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. TOP 10 SÁCH ĐƯỢC MƯỢN NHIỀU NHẤT -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card border-success">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-trophy"></i> @SharedLocalizer["Top10MostBorrowedBooks"]</h5>
+                </div>
+                <div class="card-body" style="max-height: 500px; overflow-y: auto;">
+                                         @if (Model?.Top10SachMuonNhieu?.Any() == true)
+                     {
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead class="table-light sticky-top">
+                                    <tr>
+                                        <th>@SharedLocalizer["Rank"]</th>
+                                        <th>@SharedLocalizer["BookTitle"]</th>
+                                        <th>@SharedLocalizer["Author"]</th>
+                                        <th>@SharedLocalizer["Category"]</th>
+                                        <th class="text-center">@SharedLocalizer["Borrows"]</th>
+                                        <th class="text-center">@SharedLocalizer["TotalQty"]</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (int i = 0; i < Model.Top10SachMuonNhieu.Count; i++)
+                                    {
+                                        var item = Model.Top10SachMuonNhieu[i];
+                                        var badgeClass = i == 0 ? "bg-warning" : i == 1 ? "bg-secondary" : i == 2 ? "bg-dark" : "bg-light text-dark";
+                                        <tr>
+                                            <td><span class="badge @badgeClass">@(i + 1)</span></td>
+                                            <td>
+                                                <strong>@item.TenSach</strong>
+                                                <br><small class="text-muted">@SharedLocalizer["LastSeen"]: @item.LanMuonCuoi.ToString("dd/MM/yyyy")</small>
+                                            </td>
+                                            <td>@item.TenTacGia</td>
+                                            <td><span class="badge bg-info">@item.TenTheLoai</span></td>
+                                            <td class="text-center"><strong>@item.TongLuotMuon</strong></td>
+                                            <td class="text-center"><strong class="text-primary">@item.TongSoLuongMuon</strong></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center">@SharedLocalizer["NoLoanData"]</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. TOP 10 ĐỘC GIẢ MƯỢN NHIỀU NHẤT -->
+        <div class="col-md-6">
+            <div class="card border-info">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-person-star"></i> @SharedLocalizer["Top10ActiveReaders"]</h5>
+                </div>
+                <div class="card-body" style="max-height: 500px; overflow-y: auto;">
+                                         @if (Model?.Top10DocGiaMuonNhieu?.Any() == true)
+                     {
+                        <div class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead class="table-light sticky-top">
+                                    <tr>
+                                        <th>@SharedLocalizer["Rank"]</th>
+                                        <th>@SharedLocalizer["ReaderName"]</th>
+                                        <th class="text-center">@SharedLocalizer["LoanSlips"]</th>
+                                        <th class="text-center">@SharedLocalizer["TotalBooks"]</th>
+                                        <th class="text-center">@SharedLocalizer["Overdue"]</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @for (int i = 0; i < Model.Top10DocGiaMuonNhieu.Count; i++)
+                                    {
+                                        var item = Model.Top10DocGiaMuonNhieu[i];
+                                        var badgeClass = i == 0 ? "bg-warning" : i == 1 ? "bg-secondary" : i == 2 ? "bg-dark" : "bg-light text-dark";
+                                        <tr>
+                                            <td><span class="badge @badgeClass">@(i + 1)</span></td>
+                                            <td>
+                                                <strong>@item.TenDocGia</strong>
+                                                <br><small class="text-muted">@item.Email</small>
+                                                <br><small class="text-muted">@SharedLocalizer["LastSeen"]: @item.LanMuonCuoi.ToString("dd/MM/yyyy")</small>
+                                            </td>
+                                            <td class="text-center"><strong>@item.SoPhieuMuon</strong></td>
+                                            <td class="text-center"><strong class="text-primary">@item.TongSachMuon</strong></td>
+                                            <td class="text-center">
+                                                @if (item.SoPhieuQuaHan > 0)
+                                                {
+                                                    <span class="badge bg-danger">@item.SoPhieuQuaHan</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-success">0</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center">@SharedLocalizer["NoReaderData"]</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. THỂ LOẠI ƯA THÍCH -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="bi bi-heart"></i> Thể loại được ưa thích</h5>
+                </div>
+                <div class="card-body">
+                                         @if (Model?.TheLoaiUaThich?.Any() == true)
+                     {
+                        <div class="table-responsive">
+    <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Thể loại</th>
+                                        <th class="text-center">Số lượt mượn</th>
+                                        <th class="text-center">Số sách trong thể loại</th>
+                                        <th class="text-center">Tỷ lệ mượn (%)</th>
+                                        <th>Độ phổ biến</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.TheLoaiUaThich)
+                                    {
+                                        var progressWidth = Math.Min(item.TyLeMuon, 100);
+                                        var progressClass = item.TyLeMuon >= 70 ? "bg-success" : item.TyLeMuon >= 40 ? "bg-warning" : "bg-info";
+                                        <tr>
+                                            <td><strong>@item.TenTheLoai</strong></td>
+                                            <td class="text-center"><span class="badge bg-primary">@item.SoLuotMuon</span></td>
+                                            <td class="text-center">@item.SoSachTrongTheLoai</td>
+                                            <td class="text-center"><strong>@item.TyLeMuon.ToString("F1")%</strong></td>
+                                            <td>
+                                                <div class="progress" style="height: 20px;">
+                                                    <div class="progress-bar @progressClass" style="width: @progressWidth%">
+                                                        @item.TyLeMuon.ToString("F1")%
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center">Chưa có dữ liệu thể loại</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. THỐNG KÊ 6 THÁNG GẦN NHẤT -->
+        <div class="col-md-4">
+            <div class="card border-secondary">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="bi bi-calendar3"></i> Thống kê 6 tháng gần nhất</h5>
+                </div>
+                <div class="card-body">
+                                         @if (Model?.ThongKe6ThangGanNhat?.Any() == true)
+                     {
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Tháng</th>
+                                        <th class="text-center">Mượn</th>
+                                        <th class="text-center">Trả</th>
+                                        <th class="text-center">ĐG mới</th>
+            </tr>
+        </thead>
+        <tbody>
+                                    @foreach (var item in Model.ThongKe6ThangGanNhat)
+            {
+                <tr>
+                                            <td><strong>@item.Thang/@item.Nam</strong></td>
+                                            <td class="text-center"><span class="badge bg-primary">@item.SoPhieuMuon</span></td>
+                                            <td class="text-center"><span class="badge bg-success">@item.SoPhieuTra</span></td>
+                                            <td class="text-center"><span class="badge bg-info">@item.SoDocGiaMoi</span></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted text-center">Chưa có dữ liệu theo tháng</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER INFO -->
+    <div class="row">
+        <div class="col-12">
+            <div class="alert alert-light border">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <i class="bi bi-info-circle text-primary"></i>
+                        <small class="d-block">Báo cáo được tự động cập nhật</small>
+                    </div>
+                    <div class="col-md-3">
+                        <i class="bi bi-shield-check text-success"></i>
+                        <small class="d-block">Dữ liệu được bảo mật</small>
+                    </div>
+                    <div class="col-md-3">
+                        <i class="bi bi-graph-up-arrow text-info"></i>
+                        <small class="d-block">Thống kê thời gian thực</small>
+                    </div>
+                    <div class="col-md-3">
+                        <i class="bi bi-printer text-warning"></i>
+                        <small class="d-block">Có thể in báo cáo</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<style>
+    .card {
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+    }
+    .card:hover {
+        transform: translateY(-2px);
+    }
+    .progress {
+        background-color: #e9ecef;
+    }
+    .table th {
+        border-top: none;
+    }
+    .badge {
+        font-size: 0.75em;
+    }
+</style>

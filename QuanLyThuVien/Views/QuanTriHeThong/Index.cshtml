@@ -1,0 +1,60 @@
+﻿@model IEnumerable<QuanLyThuVien.Models.TaiKhoan>
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using QuanLyThuVien.Resources
+@inject IStringLocalizer<SharedResource> Localizer
+
+@{
+    ViewData["Title"] = @Localizer["SystemManagement"];
+}
+
+<div class="card-header">
+    <h3>@Localizer["SystemAccountList"]</h3>
+</div>
+<div class="card-body">
+    <p>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> &nbsp; @Localizer["CreateNew"]
+        </a>
+    </p>
+    <table class="table table-hover table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>
+                    Id
+                </th>
+                <th>
+                    @Localizer["Username"]
+                </th>
+                <th>
+                    @Localizer["Role"]
+                </th>
+                <th>@Localizer["Actions"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.ID_TaiKhoan)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.TenDangNhap)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.VaiTro)
+                    </td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.ID_TaiKhoan" class="btn btn-warning">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@item.ID_TaiKhoan" class="btn btn-danger">
+                            <i class="bi bi-trash3"></i>
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

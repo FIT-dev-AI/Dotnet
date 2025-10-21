@@ -1,0 +1,637 @@
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using QuanLyThuVien.Resources
+@inject IStringLocalizer<SharedResource> Localizer
+
+@model QuanLyThuVien.Services.BookSearchResult
+@{
+    ViewData["Title"] = Localizer["ImageSearch_Title"];
+    Layout = "~/Views/Shared/_LayoutDocGia.cshtml";
+    var stats = ViewBag.BookStats as QuanLyThuVien.Services.BookSearchStats ?? new QuanLyThuVien.Services.BookSearchStats();
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="bi bi-camera me-2 text-primary"></i>@Localizer["ImageSearch_Title"]
+    </h1>
+    <div class="text-muted">
+        <small>
+            <i class="bi bi-lightbulb me-1"></i>
+            @Localizer["ImageSearch_Subtitle"]
+        </small>
+    </div>
+</div>
+
+<!-- Thống kê nhanh -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+                <div class="text-primary mb-2">
+                    <i class="bi bi-book fs-1"></i>
+                </div>
+                <h4 class="fw-bold text-primary">@stats.TotalBooks</h4>
+                <small class="text-muted">@Localizer["TotalBooks"]</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+                <div class="text-success mb-2">
+                    <i class="bi bi-check-circle fs-1"></i>
+                </div>
+                <h4 class="fw-bold text-success">@stats.AvailableBooks</h4>
+                <small class="text-muted">@Localizer["ImageSearch_Available"]</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+                <div class="text-warning mb-2">
+                    <i class="bi bi-exclamation-triangle fs-1"></i>
+                </div>
+                <h4 class="fw-bold text-warning">@stats.LowStockBooks</h4>
+                <small class="text-muted">@Localizer["ImageSearch_LowStock"]</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body text-center">
+                <div class="text-secondary mb-2">
+                    <i class="bi bi-x-circle fs-1"></i>
+                </div>
+                <h4 class="fw-bold text-secondary">@stats.OutOfStockBooks</h4>
+                <small class="text-muted">@Localizer["ImageSearch_OutOfStock"]</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload ảnh -->
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-lg-6">
+                <h5 class="card-title mb-3">
+                    <i class="bi bi-camera-fill me-2"></i>@Localizer["ImageSearch_UploadBoxTitle"]
+                </h5>
+                
+                <!-- Upload area -->
+                <div class="upload-area border border-dashed border-primary rounded p-4 text-center mb-3" id="uploadArea">
+                    <div class="upload-content">
+                        <i class="bi bi-cloud-upload fs-1 text-primary mb-3"></i>
+                        <h6 class="text-primary">@Localizer["ImageSearch_DragDrop"]</h6>
+                        <button type="button" class="btn btn-outline-primary btn-sm" id="selectFileBtn">
+                            <i class="bi bi-folder2-open me-1"></i>@Localizer["ImageSearch_ChooseFile"]
+                        </button>
+                        <input type="file" id="imageInput" accept="image/*" capture="environment" style="display: none;">
+                        <div class="mt-2">
+                            <small class="text-muted">
+                                @Localizer["ImageSearch_SupportedFormats"]
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Camera capture (mobile only) -->
+                <div class="d-md-none mb-3">
+                    <button type="button" class="btn btn-primary btn-sm w-100" id="cameraBtn">
+                        <i class="bi bi-camera me-1"></i>@Localizer["ImageSearch_TakePhoto"]
+                    </button>
+                </div>
+
+                <!-- Preview ảnh -->
+                <div id="imagePreview" class="mb-3" style="display: none;">
+                    <h6 class="text-muted mb-2">@Localizer["ImageSearch_SelectedImage"]:</h6>
+                    <div class="position-relative d-inline-block">
+                        <img id="previewImg" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
+                        <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0" id="removeImageBtn">
+                            <i class="bi bi-x"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Action buttons -->
+                <div class="d-grid gap-2">
+                    <button type="button" class="btn btn-primary btn-lg" id="searchBtn" disabled>
+                        <i class="bi bi-search me-2"></i>@Localizer["ImageSearch_SearchButton"]
+                        <span class="spinner-border spinner-border-sm ms-2" id="searchSpinner" style="display: none;"></span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <h5 class="card-title mb-3">
+                    <i class="bi bi-info-circle me-2"></i>@Localizer["ImageSearch_InstructionsTitle"]
+                </h5>
+                
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item border-0 px-0">
+                        <div class="d-flex">
+                            <div class="text-primary me-3">
+                                <i class="bi bi-1-circle-fill"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">@Localizer["ImageSearch_Step1_Title"]</h6>
+                                <small class="text-muted">@Localizer["ImageSearch_Step1_Desc"]</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="list-group-item border-0 px-0">
+                        <div class="d-flex">
+                            <div class="text-primary me-3">
+                                <i class="bi bi-2-circle-fill"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">@Localizer["ImageSearch_Step2_Title"]</h6>
+                                <small class="text-muted">@Localizer["ImageSearch_Step2_Desc"]</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="list-group-item border-0 px-0">
+                        <div class="d-flex">
+                            <div class="text-primary me-3">
+                                <i class="bi bi-3-circle-fill"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">@Localizer["ImageSearch_Step3_Title"]</h6>
+                                <small class="text-muted">@Localizer["ImageSearch_Step3_Desc"]</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="list-group-item border-0 px-0">
+                        <div class="d-flex">
+                            <div class="text-primary me-3">
+                                <i class="bi bi-4-circle-fill"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">@Localizer["ImageSearch_Step4_Title"]</h6>
+                                <small class="text-muted">@Localizer["ImageSearch_Step4_Desc"]</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info mt-3">
+                    <i class="bi bi-lightbulb me-2"></i>
+                    @Localizer["ImageSearch_Tip"]
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Kết quả tìm kiếm -->
+<div id="searchResults" style="display: none;">
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-bottom-0">
+            <div class="d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="bi bi-search me-2"></i>@Localizer["ImageSearch_ResultsTitle"]
+                </h5>
+                <button type="button" class="btn btn-outline-secondary btn-sm" id="clearResultsBtn">
+                    <i class="bi bi-x me-1"></i>@Localizer["ImageSearch_ClearResults"]
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <!-- OCR Info -->
+            <div id="ocrInfo" class="mb-4">
+                <h6 class="text-muted mb-2">@Localizer["ImageSearch_OCRInfoTitle"]:</h6>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="bg-light p-3 rounded">
+                            <div class="mb-2">
+                                <strong>@Localizer["ImageSearch_BookTitle"]:</strong> <span id="detectedTitle" class="text-primary">-</span>
+                            </div>
+                            <div class="mb-2">
+                                <strong>@Localizer["ImageSearch_Author"]:</strong> <span id="detectedAuthor" class="text-info">-</span>
+                            </div>
+                            <div>
+                                <strong>@Localizer["ImageSearch_Confidence"]:</strong> 
+                                <span id="confidence" class="badge bg-success">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-center">
+                            <img id="searchedImage" class="img-thumbnail" style="max-width: 150px; max-height: 150px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Matching Books -->
+            <div id="matchingBooks">
+                <h6 class="text-muted mb-3">@Localizer["ImageSearch_MatchingBooksTitle"]:</h6>
+                <div id="bookList" class="row">
+                    <!-- Books will be loaded here -->
+                </div>
+                <div id="noResults" class="text-center py-4" style="display: none;">
+                    <i class="bi bi-search text-muted mb-3" style="font-size: 3rem;"></i>
+                    <h5 class="text-muted">@Localizer["ImageSearch_NoResults"]</h5>
+                    <p class="text-muted">@Localizer["ImageSearch_NoResultsSuggestion"]</p>
+                    <a href="@Url.Action("TraCuuSach", "DocGia")" class="btn btn-outline-primary">
+                        <i class="bi bi-search me-1"></i>@Localizer["ImageSearch_ManualSearch"]
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading overlay -->
+<div id="loadingOverlay" class="loading-overlay position-fixed top-0 start-0 w-100 h-100 align-items-center justify-content-center" style="background: rgba(0,0,0,0.5); z-index: 9999;">
+    <div class="text-center text-white">
+        <div class="spinner-border mb-3" style="width: 3rem; height: 3rem;"></div>
+        <h5>@Localizer["ImageSearch_Loading"]</h5>
+        <p class="mb-0">@Localizer["ImageSearch_LoadingWait"]</p>
+    </div>
+</div>
+
+<style>
+    .upload-area {
+        transition: all 0.3s ease;
+        min-height: 150px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .upload-area:hover {
+        border-color: #0d6efd !important;
+        background-color: rgba(13, 110, 253, 0.05);
+    }
+    
+    .upload-area.dragover {
+        border-color: #0d6efd !important;
+        background-color: rgba(13, 110, 253, 0.1);
+        transform: scale(1.02);
+    }
+    
+    .book-match-card {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .book-match-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    }
+    
+    .match-score {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 1;
+    }
+    
+    .exact-match {
+        border: 2px solid #28a745 !important;
+    }
+    
+    .high-match {
+        border: 2px solid #ffc107 !important;
+    }
+    
+    /* Loading overlay styles */
+    .loading-overlay {
+        display: none !important;
+    }
+    
+    .loading-overlay.show {
+        display: flex !important;
+    }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const imageInput = document.getElementById('imageInput');
+    const selectFileBtn = document.getElementById('selectFileBtn');
+    const cameraBtn = document.getElementById('cameraBtn');
+    const uploadArea = document.getElementById('uploadArea');
+    const imagePreview = document.getElementById('imagePreview');
+    const previewImg = document.getElementById('previewImg');
+    const removeImageBtn = document.getElementById('removeImageBtn');
+    const searchBtn = document.getElementById('searchBtn');
+    const searchSpinner = document.getElementById('searchSpinner');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    const searchResults = document.getElementById('searchResults');
+    const clearResultsBtn = document.getElementById('clearResultsBtn');
+    
+    let selectedFile = null;
+    let currentSearchId = null;
+
+    // Initialize page state
+    initializePage();
+
+    // Event listeners
+    selectFileBtn.addEventListener('click', () => imageInput.click());
+    if (cameraBtn) {
+        cameraBtn.addEventListener('click', () => {
+            imageInput.setAttribute('capture', 'environment');
+            imageInput.click();
+        });
+    }
+    
+    imageInput.addEventListener('change', handleFileSelect);
+    removeImageBtn.addEventListener('click', clearImage);
+    searchBtn.addEventListener('click', performSearch);
+    clearResultsBtn.addEventListener('click', clearResults);
+
+    // Drag and drop
+    uploadArea.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadArea.classList.add('dragover');
+    });
+
+    uploadArea.addEventListener('dragleave', () => {
+        uploadArea.classList.remove('dragover');
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadArea.classList.remove('dragover');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            handleFile(files[0]);
+        }
+    });
+
+    function handleFileSelect(e) {
+        const files = e.target.files;
+        if (files.length > 0) {
+            handleFile(files[0]);
+        }
+    }
+
+    function handleFile(file) {
+        // Validate file
+        if (!file.type.startsWith('image/')) {
+            showAlert('danger', '@Localizer["ImageSearch_InvalidFile"]');
+            return;
+        }
+
+        if (file.size > 10 * 1024 * 1024) {
+            showAlert('danger', '@Localizer["ImageSearch_FileTooLarge"]');
+            return;
+        }
+
+        selectedFile = file;
+        
+        // Show preview
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            previewImg.src = e.target.result;
+            imagePreview.style.display = 'block';
+            searchBtn.disabled = false;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function clearImage() {
+        selectedFile = null;
+        imageInput.value = '';
+        imagePreview.style.display = 'none';
+        searchBtn.disabled = true;
+        clearResults();
+    }
+
+    async function performSearch() {
+        if (!selectedFile) {
+            showAlert('warning', '@Localizer["ImageSearch_SelectImage"]');
+            return;
+        }
+
+        // Show loading
+        showLoadingOverlay();
+
+        try {
+            const formData = new FormData();
+            formData.append('imageFile', selectedFile);
+
+            const response = await fetch('@Url.Action("SearchFromImage", "BookSearch")', {
+                method: 'POST',
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                currentSearchId = result.searchId;
+                displaySearchResults(result);
+                showAlert('success', result.message);
+            } else {
+                hideLoadingOverlay();
+                showAlert('danger', result.message || '@Localizer["ImageSearch_SearchError"]');
+            }
+        } catch (error) {
+            console.error('Search error:', error);
+            hideLoadingOverlay();
+            showAlert('danger', '@Localizer["ImageSearch_ConnectionError"]');
+        }
+    }
+
+    function displaySearchResults(result) {
+        // Đảm bảo ẩn loading overlay trước khi hiển thị kết quả
+        hideLoadingOverlay();
+        
+        // Show OCR info
+        document.getElementById('detectedTitle').textContent = result.ocrResult.tenSach || '@Localizer["ImageSearch_Unrecognized"]';
+        document.getElementById('detectedAuthor').textContent = result.ocrResult.tacGia || '@Localizer["ImageSearch_Unrecognized"]';
+        
+        const confidence = document.getElementById('confidence');
+        confidence.textContent = result.ocrResult.confidence.toFixed(1) + '%';
+        confidence.className = result.ocrResult.confidence >= 80 ? 'badge bg-success' : 
+                              result.ocrResult.confidence >= 60 ? 'badge bg-warning' : 'badge bg-danger';
+        
+        document.getElementById('searchedImage').src = result.imagePath;
+
+        // Show matching books
+        const bookList = document.getElementById('bookList');
+        const noResults = document.getElementById('noResults');
+
+        if (result.matchingBooks && result.matchingBooks.length > 0) {
+            bookList.innerHTML = '';
+            noResults.style.display = 'none';
+
+            result.matchingBooks.forEach(book => {
+                const bookCard = createBookCard(book);
+                bookList.appendChild(bookCard);
+            });
+        } else {
+            bookList.innerHTML = '';
+            noResults.style.display = 'block';
+        }
+
+        // Show results section
+        searchResults.style.display = 'block';
+        searchResults.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function createBookCard(book) {
+        const col = document.createElement('div');
+        col.className = 'col-md-6 col-lg-4 mb-3';
+
+        const cardClass = book.isExactMatch ? 'exact-match' : 
+                         book.matchScore >= 70 ? 'high-match' : '';
+
+        let canBorrowButton = `<button class="btn btn-secondary btn-sm" disabled>
+                                <i class="bi bi-x-circle me-1"></i>@Localizer["ImageSearch_NotAvailable"]
+                            </button>`;
+        if(book.status.canBorrow) {
+            canBorrowButton = `<button class="btn btn-success btn-sm borrow-btn" data-book-id="${book.sach.id}">
+                                <i class="bi bi-plus-circle me-1"></i>@Localizer["ImageSearch_Borrow"]
+                            </button>`;
+        } else if (book.status.canReserve) {
+            canBorrowButton = `<button class="btn btn-warning btn-sm reserve-btn" data-book-id="${book.sach.id}">
+                                <i class="bi bi-bookmark me-1"></i>@Localizer["ImageSearch_Reserve"]
+                            </button>`;
+        }
+
+        col.innerHTML = `
+            <div class="card border-0 shadow-sm h-100 book-match-card ${cardClass}" data-book-id="${book.sach.id}">
+                <div class="position-relative">
+                    <div class="card-img-container" style="height: 180px; overflow: hidden;">
+                        ${book.sach.urlImg ? 
+                            `<img src="${book.sach.urlImg}" class="card-img-top" style="height: 100%; width: 100%; object-fit: cover;">` :
+                            `<div class="d-flex align-items-center justify-content-center h-100 bg-light">
+                                <i class="bi bi-book text-muted" style="font-size: 2rem;"></i>
+                            </div>`
+                        }
+                    </div>
+                    <div class="match-score">
+                        <span class="badge ${book.isExactMatch ? 'bg-success' : book.matchScore >= 70 ? 'bg-warning' : 'bg-info'}">
+                            ${Math.round(book.matchScore)}%
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h6 class="card-title text-truncate">${book.sach.tenSach}</h6>
+                    <p class="card-text">
+                        <small class="text-muted">@Localizer["ImageSearch_Author"]: ${book.tacGia}</small><br>
+                        <small class="text-muted">@Localizer["ImageSearch_Category"]: ${book.theLoai}</small><br>
+                        <small class="text-info">${book.matchReason}</small>
+                    </p>
+                    <div class="mb-2">
+                        <span class="${book.status.statusCssClass}">
+                            <i class="bi ${book.status.statusIcon} me-1"></i>
+                            ${book.status.statusText}
+                        </span>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary btn-sm view-detail-btn" data-book-id="${book.sach.id}">
+                            <i class="bi bi-eye me-1"></i>@Localizer["ImageSearch_ViewDetails"]
+                        </button>
+                        ${canBorrowButton}
+                    </div>
+                </div>
+            </div>
+        `;
+
+        // Add event listeners
+        const viewDetailBtn = col.querySelector('.view-detail-btn');
+        const borrowBtn = col.querySelector('.borrow-btn');
+        const reserveBtn = col.querySelector('.reserve-btn');
+
+        if (viewDetailBtn) {
+            viewDetailBtn.addEventListener('click', () => {
+                window.location.href = '@Url.Action("ChiTietSach", "DocGia")/' + book.sach.id;
+            });
+        }
+
+        if (borrowBtn) {
+            borrowBtn.addEventListener('click', () => createBorrowRequest(book.sach.id));
+        }
+
+        if (reserveBtn) {
+            reserveBtn.addEventListener('click', () => createBorrowRequest(book.sach.id));
+        }
+
+        return col;
+    }
+
+    async function createBorrowRequest(bookId) {
+        try {
+            const response = await fetch('@Url.Action("CreateBorrowRequest", "BookSearch")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    sachId: bookId,
+                    searchId: currentSearchId
+                })
+            });
+
+            const result = await response.json();
+
+            if (result.success && result.redirectUrl) {
+                window.location.href = result.redirectUrl;
+            } else {
+                showAlert('danger', result.message || '@Localizer["ImageSearch_BorrowError"]');
+            }
+        } catch (error) {
+            console.error('Borrow request error:', error);
+            showAlert('danger', '@Localizer["ImageSearch_BorrowRequestError"]');
+        }
+    }
+
+    function initializePage() {
+        // Đảm bảo trạng thái ban đầu đúng
+        hideLoadingOverlay();
+        searchBtn.disabled = true;
+        imagePreview.style.display = 'none';
+        searchResults.style.display = 'none';
+        selectedFile = null;
+        currentSearchId = null;
+    }
+
+    function clearResults() {
+        searchResults.style.display = 'none';
+        currentSearchId = null;
+    }
+    
+    function hideLoadingOverlay() {
+        // Đảm bảo ẩn loading overlay hoàn toàn
+        if (loadingOverlay) {
+            loadingOverlay.classList.remove('show');
+            searchBtn.disabled = false;
+            searchSpinner.style.display = 'none';
+        }
+    }
+    
+    function showLoadingOverlay() {
+        // Hiển thị loading overlay
+        if (loadingOverlay) {
+            loadingOverlay.classList.add('show');
+            searchBtn.disabled = true;
+            searchSpinner.style.display = 'inline-block';
+        }
+    }
+
+    function showAlert(type, message) {
+        // Create and show Bootstrap alert
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+        alertDiv.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        const container = document.querySelector('main');
+        container.insertBefore(alertDiv, container.firstChild);
+
+        // Auto remove after 5 seconds
+        setTimeout(() => {
+            if (alertDiv.parentNode) {
+                alertDiv.remove();
+            }
+        }, 5000);
+    }
+});
+</script> 

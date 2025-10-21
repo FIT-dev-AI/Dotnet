@@ -1,0 +1,313 @@
+@model List<QuanLyThuVien.Models.CTPhieuMuon>
+@{
+    ViewData["Title"] = "Thông báo";
+    Layout = "~/Views/Shared/_LayoutDocGia.cshtml";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="bi bi-bell me-2"></i>Thông báo
+    </h1>
+    <div class="text-muted">
+        Thông báo về sách mượn và nhắc nhở trả sách
+    </div>
+</div>
+
+@{
+    var sachQuaHan = Model?.Where(ct => ct.TrangThai == "DangMuon" && ct.PhieuMuon.NgayHenTra < DateTime.Now).ToList() ?? new List<QuanLyThuVien.Models.CTPhieuMuon>();
+    var sachSapDenHan = Model?.Where(ct => ct.TrangThai == "DangMuon" && ct.PhieuMuon.NgayHenTra >= DateTime.Now && ct.PhieuMuon.NgayHenTra <= DateTime.Now.AddDays(3)).ToList() ?? new List<QuanLyThuVien.Models.CTPhieuMuon>();
+}
+
+<!-- Thông báo quan trọng -->
+@if (sachQuaHan.Any())
+{
+    <div class="alert alert-danger border-0 shadow-sm mb-4">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <div>
+                <h6 class="alert-heading mb-1">Sách quá hạn trả!</h6>
+                <p class="mb-0">Bạn có <strong>@sachQuaHan.Count sách</strong> đã quá hạn trả. Vui lòng liên hệ thư viện để trả sách.</p>
+            </div>
+        </div>
+    </div>
+}
+
+@if (sachSapDenHan.Any())
+{
+    <div class="alert alert-warning border-0 shadow-sm mb-4">
+        <div class="d-flex align-items-center">
+            <i class="bi bi-info-circle me-2"></i>
+            <div>
+                <h6 class="alert-heading mb-1">Sách sắp đến hạn trả!</h6>
+                <p class="mb-0">Bạn có <strong>@sachSapDenHan.Count sách</strong> sắp đến hạn trả trong 3 ngày tới.</p>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Chi tiết sách quá hạn -->
+@if (sachQuaHan.Any())
+{
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-exclamation-triangle me-2"></i>Sách quá hạn trả (@sachQuaHan.Count)
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Sách</th>
+                            <th>Ngày mượn</th>
+                            <th>Hạn trả</th>
+                            <th>Số ngày quá hạn</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var ct in sachQuaHan)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        @if (!string.IsNullOrEmpty(ct.Sach.UrlImg))
+                                        {
+                                            <img src="@ct.Sach.UrlImg" alt="@ct.Sach.TenSach" class="me-3 rounded" style="width: 40px; height: 50px; object-fit: cover;">
+                                        }
+                                        else
+                                        {
+                                            <div class="me-3 bg-light rounded d-flex align-items-center justify-content-center" style="width: 40px; height: 50px;">
+                                                <i class="bi bi-book text-muted"></i>
+                                            </div>
+                                        }
+                                        <div>
+                                            <div class="fw-medium">@ct.Sach.TenSach</div>
+                                            <small class="text-muted">@ct.Sach.TacGia.TenTacGia</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@ct.PhieuMuon.NgayTaoPhieu.ToString("dd/MM/yyyy")</td>
+                                <td>@ct.PhieuMuon.NgayHenTra.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <span class="badge bg-danger">
+                                        @((DateTime.Now - ct.PhieuMuon.NgayHenTra).Days) ngày
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-exclamation-triangle me-1"></i>Quá hạn
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer bg-light">
+            <div class="row text-center">
+                <div class="col-md-6">
+                    <i class="bi bi-phone me-1"></i>Liên hệ thư viện: <strong>(024) 1234 5678</strong> |
+                    <i class="bi bi-envelope me-1"></i>Email: <strong>library@example.com</strong>
+                </div>
+                <div class="col-md-6">
+                    <a href="@Url.Action("LichSuMuon", "DocGia")" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-clock-history me-1"></i>Xem lịch sử mượn
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Chi tiết sách sắp đến hạn -->
+@if (sachSapDenHan.Any())
+{
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0">
+                <i class="bi bi-clock me-2"></i>Sách sắp đến hạn trả (@sachSapDenHan.Count)
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Sách</th>
+                            <th>Ngày mượn</th>
+                            <th>Hạn trả</th>
+                            <th>Số ngày còn lại</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var ct in sachSapDenHan)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        @if (!string.IsNullOrEmpty(ct.Sach.UrlImg))
+                                        {
+                                            <img src="@ct.Sach.UrlImg" alt="@ct.Sach.TenSach" class="me-3 rounded" style="width: 40px; height: 50px; object-fit: cover;">
+                                        }
+                                        else
+                                        {
+                                            <div class="me-3 bg-light rounded d-flex align-items-center justify-content-center" style="width: 40px; height: 50px;">
+                                                <i class="bi bi-book text-muted"></i>
+                                            </div>
+                                        }
+                                        <div>
+                                            <div class="fw-medium">@ct.Sach.TenSach</div>
+                                            <small class="text-muted">@ct.Sach.TacGia.TenTacGia</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@ct.PhieuMuon.NgayTaoPhieu.ToString("dd/MM/yyyy")</td>
+                                <td>@ct.PhieuMuon.NgayHenTra.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    <span class="badge bg-warning text-dark">
+                                        @((ct.PhieuMuon.NgayHenTra - DateTime.Now).Days) ngày
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="bi bi-clock me-1"></i>Sắp đến hạn
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Trường hợp không có thông báo -->
+@if (!sachQuaHan.Any() && !sachSapDenHan.Any())
+{
+    <div class="text-center py-5">
+        <i class="bi bi-check-circle text-success" style="font-size: 4rem;"></i>
+        <h4 class="text-success mt-3">Tuyệt vời!</h4>
+        <p class="text-muted mb-4">
+            Bạn không có sách nào quá hạn hoặc sắp đến hạn trả. 
+            Hãy tiếp tục khám phá thư viện!
+        </p>
+        <div class="d-flex justify-content-center gap-2">
+            <a href="@Url.Action("TraCuuSach", "DocGia")" class="btn btn-primary">
+                <i class="bi bi-search me-1"></i>Tìm sách mới
+            </a>
+            <a href="@Url.Action("LichSuMuon", "DocGia")" class="btn btn-outline-secondary">
+                <i class="bi bi-clock-history me-1"></i>Lịch sử mượn
+            </a>
+        </div>
+    </div>
+}
+
+<!-- Thông tin hữu ích -->
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0">
+                <h5 class="mb-0">
+                    <i class="bi bi-lightbulb me-2 text-warning"></i>Mẹo hữu ích
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex">
+                            <i class="bi bi-calendar-check text-primary me-2"></i>
+                            <div>
+                                <h6 class="mb-1">Nhớ hạn trả sách</h6>
+                                <p class="text-muted small mb-0">
+                                    Đặt nhắc nhở trên điện thoại để không quên hạn trả sách.
+                                    Thời gian mượn sách thông thường là 14 ngày.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex">
+                            <i class="bi bi-bookmark text-success me-2"></i>
+                            <div>
+                                <h6 class="mb-1">Gia hạn sách</h6>
+                                <p class="text-muted small mb-0">
+                                    Bạn có thể gia hạn sách 1 lần nếu không có người khác đặt trước.
+                                    Liên hệ thư viện để gia hạn.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex">
+                            <i class="bi bi-clock text-info me-2"></i>
+                            <div>
+                                <h6 class="mb-1">Giờ mở cửa</h6>
+                                <p class="text-muted small mb-0">
+                                    Thứ 2 - Thứ 6: 8:00 - 17:00<br>
+                                    Thứ 7 - Chủ nhật: 8:00 - 12:00
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex">
+                            <i class="bi bi-phone text-warning me-2"></i>
+                            <div>
+                                <h6 class="mb-1">Liên hệ hỗ trợ</h6>
+                                <p class="text-muted small mb-0">
+                                    Hotline: (024) 1234 5678<br>
+                                    Email: library@example.com
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .alert {
+        border: none;
+        border-left: 4px solid;
+    }
+    
+    .alert-danger {
+        border-left-color: #dc3545;
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+    
+    .alert-warning {
+        border-left-color: #ffc107;
+        background-color: #fff3cd;
+        color: #856404;
+    }
+    
+    .table th {
+        border-top: none;
+        font-weight: 600;
+        font-size: 0.875rem;
+        color: #6c757d;
+        background-color: #f8f9fa !important;
+    }
+    
+    .card {
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    }
+    
+    .badge {
+        font-size: 0.75rem;
+    }
+</style> 

@@ -1,0 +1,312 @@
+@model List<QuanLyThuVien.Models.YeuCauMuonSach>
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using QuanLyThuVien.Resources
+@inject IStringLocalizer<SharedResource> Localizer
+@{
+    ViewData["Title"] = Localizer["RequestBook_Title"];
+    Layout = "~/Views/Shared/_LayoutDocGia.cshtml";
+}
+
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">
+                <i class="bi bi-file-text text-primary me-2"></i>
+                @Localizer["RequestBook_Title"]
+            </h2>
+            <p class="text-muted mb-0">@Localizer["RequestBook_Subtitle"]</p>
+        </div>
+        <div>
+            <a href="@Url.Action("TaoYeuCauMuon", "DocGia")" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>
+                @Localizer["RequestBook_CreateNew"]
+            </a>
+        </div>
+    </div>
+
+    <!-- Thống kê nhanh -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-warning bg-opacity-10">
+                <div class="card-body text-center">
+                    <i class="bi bi-clock-history display-6 text-warning mb-2"></i>
+                    <h4 class="fw-bold text-warning">@ViewBag.SoYeuCauDangCho</h4>
+                    <p class="mb-0 text-muted">@Localizer["RequestBook_Stats_Pending"]</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-success bg-opacity-10">
+                <div class="card-body text-center">
+                    <i class="bi bi-check-circle display-6 text-success mb-2"></i>
+                    <h4 class="fw-bold text-success">@Model.Count(m => m.TrangThai == QuanLyThuVien.Models.TrangThaiYeuCauMuon.DaChapThuan)</h4>
+                    <p class="mb-0 text-muted">@Localizer["RequestBook_Stats_Approved"]</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-danger bg-opacity-10">
+                <div class="card-body text-center">
+                    <i class="bi bi-x-circle display-6 text-danger mb-2"></i>
+                    <h4 class="fw-bold text-danger">@Model.Count(m => m.TrangThai == QuanLyThuVien.Models.TrangThaiYeuCauMuon.BiTuChoi)</h4>
+                    <p class="mb-0 text-muted">@Localizer["RequestBook_Stats_Rejected"]</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-primary bg-opacity-10">
+                <div class="card-body text-center">
+                    <i class="bi bi-journal-check display-6 text-primary mb-2"></i>
+                    <h4 class="fw-bold text-primary">@Model.Count(m => m.TrangThai == QuanLyThuVien.Models.TrangThaiYeuCauMuon.DaLapPhieu)</h4>
+                    <p class="mb-0 text-muted">@Localizer["RequestBook_Stats_SlipCreated"]</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <ul class="nav nav-pills mb-4" id="statusTabs">
+        <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="pill" href="#all" data-status="">
+                <i class="bi bi-list me-1"></i>@Localizer["RequestBook_Filter_All"] (@Model.Count)
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="pill" href="#waiting" data-status="ChoDuyet">
+                <i class="bi bi-clock me-1"></i>@Localizer["RequestBook_Filter_Pending"] (@Model.Count(m => m.TrangThai == QuanLyThuVien.Models.TrangThaiYeuCauMuon.ChoDuyet))
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="pill" href="#approved" data-status="DaChapThuan">
+                <i class="bi bi-check-circle me-1"></i>@Localizer["RequestBook_Filter_Approved"] (@Model.Count(m => m.TrangThai == QuanLyThuVien.Models.TrangThaiYeuCauMuon.DaChapThuan))
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="pill" href="#rejected" data-status="BiTuChoi">
+                <i class="bi bi-x-circle me-1"></i>@Localizer["RequestBook_Filter_Rejected"] (@Model.Count(m => m.TrangThai == QuanLyThuVien.Models.TrangThaiYeuCauMuon.BiTuChoi))
+            </a>
+        </li>
+    </ul>
+
+    <!-- Danh sách yêu cầu -->
+    @if (Model != null && Model.Any())
+    {
+        <div class="row" id="requestContainer">
+            @foreach (var yeuCau in Model)
+            {
+                <div class="col-md-6 col-lg-4 mb-4 request-card" data-status="@yeuCau.TrangThai">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-@yeuCau.CssClass bg-opacity-10 border-0">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0 fw-bold">
+                                    @Localizer["RequestBook_Card_RequestNo"]@yeuCau.ID_YeuCau
+                                </h6>
+                                <span class="badge bg-@yeuCau.CssClass">
+                                    @switch (yeuCau.TrangThai)
+                                    {
+                                        case QuanLyThuVien.Models.TrangThaiYeuCauMuon.ChoDuyet:
+                                            @Localizer["RequestStatus_Pending"]
+                                            ;
+                                            break;
+                                        case QuanLyThuVien.Models.TrangThaiYeuCauMuon.DaChapThuan:
+                                            @Localizer["RequestStatus_Approved"]
+                                            ;
+                                            break;
+                                        case QuanLyThuVien.Models.TrangThaiYeuCauMuon.BiTuChoi:
+                                            @Localizer["RequestStatus_Rejected"]
+                                            ;
+                                            break;
+                                        case QuanLyThuVien.Models.TrangThaiYeuCauMuon.DaHuy:
+                                            @Localizer["RequestStatus_Cancelled"]
+                                            ;
+                                            break;
+                                        case QuanLyThuVien.Models.TrangThaiYeuCauMuon.DaLapPhieu:
+                                            @Localizer["RequestStatus_SlipCreated"]
+                                            ;
+                                            break;
+                                        default:
+                                            @yeuCau.TrangThai.ToString()
+                                            ;
+                                            break;
+                                    }
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex mb-3">
+                                @if (!string.IsNullOrEmpty(yeuCau.Sach?.UrlImg))
+                                {
+                                    <img src="@yeuCau.Sach.UrlImg" alt="@yeuCau.Sach.TenSach" 
+                                         class="me-3 rounded" style="width: 60px; height: 80px; object-fit: cover;">
+                                }
+                                else
+                                {
+                                    <div class="me-3 bg-light rounded d-flex align-items-center justify-content-center" 
+                                         style="width: 60px; height: 80px;">
+                                        <i class="bi bi-book text-muted"></i>
+                                    </div>
+                                }
+                                <div class="flex-grow-1">
+                                    <h6 class="fw-bold mb-1" title="@yeuCau.Sach?.TenSach">
+                                        @(yeuCau.Sach?.TenSach?.Length > 30 ? yeuCau.Sach.TenSach.Substring(0, 30) + "..." : yeuCau.Sach?.TenSach)
+                                    </h6>
+                                    <p class="small text-muted mb-1">
+                                        <i class="bi bi-person me-1"></i>@yeuCau.Sach?.TacGia?.TenTacGia
+                                    </p>
+                                    <p class="small text-muted mb-0">
+                                        <i class="bi bi-tags me-1"></i>@yeuCau.Sach?.TheLoai?.TenTheLoai
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <small class="text-muted d-block">@Localizer["RequestBook_Quantity"]:</small>
+                                    <span class="fw-bold">@yeuCau.SoLuongMuon @Localizer["RequestBook_BooksUnit"]</span>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted d-block">@Localizer["RequestBook_CreatedDate"]:</small>
+                                    <span class="fw-bold">@yeuCau.NgayTaoYeuCau.ToString("dd/MM/yyyy")</span>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted d-block">@Localizer["RequestBook_BorrowDate"]:</small>
+                                    <span class="fw-bold">@yeuCau.NgayMuonMongMuon.ToString("dd/MM/yyyy")</span>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted d-block">@Localizer["RequestBook_ReturnDate"]:</small>
+                                    <span class="fw-bold">@yeuCau.NgayTraDuKien.ToString("dd/MM/yyyy")</span>
+                                </div>
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(yeuCau.LyDoMuon))
+                            {
+                                <div class="mb-3">
+                                    <small class="text-muted d-block">@Localizer["RequestBook_Reason"]:</small>
+                                    <p class="small">@yeuCau.LyDoMuon</p>
+                                </div>
+                            }
+
+                            @if (yeuCau.NgayXuLy.HasValue)
+                            {
+                                <div class="mb-3">
+                                    <small class="text-muted d-block">@Localizer["RequestBook_ProcessedDate"]:</small>
+                                    <span class="fw-bold">@yeuCau.NgayXuLy.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                                </div>
+                            }
+
+                            @if (!string.IsNullOrEmpty(yeuCau.GhiChuDuyet))
+                            {
+                                <div class="mb-3">
+                                    <small class="text-muted d-block">@Localizer["RequestBook_LibrarianNote"]:</small>
+                                    <p class="small text-@yeuCau.CssClass">@yeuCau.GhiChuDuyet</p>
+                                </div>
+                            }
+                        </div>
+                        <div class="card-footer bg-transparent border-0">
+                            <div class="d-flex gap-2">
+                                @if (yeuCau.CoTheHuy)
+                                {
+                                    <button type="button" class="btn btn-outline-danger btn-sm flex-fill" 
+                                            onclick="huyYeuCau(@yeuCau.ID_YeuCau)">
+                                        <i class="bi bi-x-circle me-1"></i>@Localizer["RequestBook_Action_Cancel"]
+                                    </button>
+                                }
+                                @if (yeuCau.ID_PhieuMuon.HasValue)
+                                {
+                                    <a href="@Url.Action("LichSuMuon", "DocGia")" class="btn btn-primary btn-sm flex-fill">
+                                        <i class="bi bi-journal-check me-1"></i>@Localizer["RequestBook_Action_ViewSlip"]
+                                    </a>
+                                }
+                                <a href="@Url.Action("ChiTietSach", "DocGia", new { id = yeuCau.ID_Sach })" 
+                                   class="btn btn-outline-primary btn-sm flex-fill">
+                                    <i class="bi bi-eye me-1"></i>@Localizer["RequestBook_Action_ViewBook"]
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5">
+            <i class="bi bi-file-text text-muted mb-3" style="font-size: 4rem;"></i>
+            <h4 class="text-muted">@Localizer["RequestBook_Empty_Title"]</h4>
+            <p class="text-muted">@Localizer["RequestBook_Empty_Message"]</p>
+            <a href="@Url.Action("TaoYeuCauMuon", "DocGia")" class="btn btn-primary">
+                <i class="bi bi-plus-circle me-2"></i>@Localizer["RequestBook_CreateNew"]
+            </a>
+        </div>
+    }
+</div>
+
+<style>
+    .request-card {
+        transition: all 0.3s ease;
+    }
+    .request-card:hover {
+        transform: translateY(-3px);
+    }
+    .card {
+        border-radius: 12px;
+    }
+    .nav-pills .nav-link {
+        border-radius: 8px;
+        margin-right: 8px;
+    }
+    .nav-pills .nav-link.active {
+        background-color: #0d6efd;
+    }
+</style>
+
+<script>
+    // Filter functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const tabs = document.querySelectorAll('#statusTabs .nav-link');
+        const cards = document.querySelectorAll('.request-card');
+
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function(e) {
+                e.preventDefault();
+                const status = this.getAttribute('data-status');
+                
+                // Update active tab
+                tabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Filter cards
+                cards.forEach(card => {
+                    if (status === '' || card.getAttribute('data-status') === status) {
+                        card.style.display = 'block';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+    });
+
+    // Hủy yêu cầu
+    function huyYeuCau(id) {
+        if (confirm(@Html.Raw(Json.Serialize(Localizer["RequestBook_ConfirmCancel"].Value)))) {
+            $.ajax({
+                url: '@Url.Action("HuyYeuCau", "DocGia")',
+                type: 'POST',
+                data: { id: id },
+                success: function(response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        alert('@Localizer["RequestBook_Error"]: ' + response.message);
+                    }
+                },
+                error: function() {
+                    alert('@Localizer["RequestBook_CancelError"]');
+                }
+            });
+        }
+    }
+</script> 

@@ -1,0 +1,499 @@
+@model QuanLyThuVien.Models.ChiTietSachViewModel
+@{
+    ViewData["Title"] = $"Chi tiết - {Model.Sach.TenSach}";
+    Layout = "~/Views/Shared/_LayoutDocGia.cshtml";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="bi bi-book me-2"></i>Chi tiết sách
+    </h1>
+    <a href="@Url.Action("TraCuuSach", "DocGia")" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i>Quay lại
+    </a>
+</div>
+
+<div class="row">
+    <!-- Hình ảnh sách -->
+    <div class="col-md-4 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center p-4">
+                @if (!string.IsNullOrEmpty(Model.Sach.UrlImg))
+                {
+                    <img src="@Model.Sach.UrlImg" alt="@Model.Sach.TenSach" class="img-fluid rounded shadow-sm book-cover">
+                }
+                else
+                {
+                    <div class="no-image-placeholder mb-3">
+                        <i class="bi bi-book text-muted" style="font-size: 6rem;"></i>
+                        <p class="text-muted">Không có hình ảnh</p>
+                    </div>
+                }
+                
+                <!-- Trạng thái sách và Đặt chỗ -->
+                <div class="mt-4">
+                    @if (Model.Sach.IsOutOfStock)
+                    {
+                        if (Model.DaDatCho)
+                        {
+                            <div class="alert alert-info text-center py-2">
+                                <i class="bi bi-check-circle-fill me-2"></i>
+                                <strong>Bạn đã đặt chỗ sách này.</strong>
+                                <small class="d-block">Chúng tôi sẽ thông báo khi có sách.</small>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-danger text-center py-2">
+                                <i class="bi bi-x-circle me-2"></i>
+                                <strong>Hết sách</strong>
+                            </div>
+                            <div class="d-grid">
+                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#datChoModal">
+                                    <i class="bi bi-bookmark-plus-fill me-2"></i>Đặt chỗ ngay
+                                </button>
+                            </div>
+                            @if (Model.SoNguoiDatCho > 0)
+                            {
+                                <small class="text-muted mt-2 d-block">
+                                    <i class="bi bi-people-fill"></i>
+                                    Đã có @Model.SoNguoiDatCho người trong hàng đợi.
+                                </small>
+                            }
+                        }
+                    }
+                    else
+                    {
+                        <div class="alert alert-success text-center py-2">
+                            <i class="bi bi-check-circle me-2"></i>
+                            <strong>Có sẵn (@Model.Sach.SoLuong cuốn)</strong>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+        
+        <!-- QR Code Section -->
+        @if (Model.Sach.HasQrCode)
+        {
+            <div class="card border-0 shadow-sm mt-3">
+                <div class="card-body text-center">
+                    <h6 class="card-title mb-3">
+                        <i class="bi bi-qr-code me-1"></i>Mã QR của sách
+                    </h6>
+                    <div class="mb-3">
+                        <img src="@Model.Sach.QrCodePath" alt="QR Code" 
+                             style="width: 150px; height: 150px;" 
+                             class="img-fluid border rounded">
+                    </div>
+                    <small class="text-muted">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Quét mã này để nhanh chóng truy cập thông tin sách và gửi yêu cầu mượn
+                    </small>
+                    <div class="mt-3">
+                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="showQrModal()">
+                            <i class="bi bi-zoom-in me-1"></i>Xem lớn
+                        </button>
+                    </div>
+                </div>
+            </div>
+        }
+        
+        <!-- Thông tin nhanh -->
+        <div class="card border-0 shadow-sm mt-3">
+            <div class="card-body">
+                <h6 class="card-title mb-3">
+                    <i class="bi bi-info-circle me-1"></i>Thông tin nhanh
+                </h6>
+                <div class="d-grid gap-2">
+                    <a href="@Url.Action("TraCuuSach", "DocGia", new { theLoai = Model.Sach.ID_TheLoai })" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-search me-1"></i>Sách cùng thể loại
+                    </a>
+                    @if (Model.Sach.HasQrCode)
+                    {
+                        <button type="button" class="btn btn-outline-success btn-sm" onclick="showQrModal()">
+                            <i class="bi bi-qr-code me-1"></i>Xem QR Code
+                        </button>
+                        <a href="@($"{Context.Request.Scheme}://{Context.Request.Host}/Public/Sach/{Model.Sach.ID_Sach}")" 
+                           target="_blank" class="btn btn-outline-info btn-sm">
+                            <i class="bi bi-box-arrow-up-right me-1"></i>Trang yêu cầu mượn
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thông tin chi tiết -->
+    <div class="col-md-8 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <!-- Tiêu đề và thông tin cơ bản -->
+                <div class="mb-4">
+                    <h2 class="card-title mb-3">@Model.Sach.TenSach</h2>
+                    <div class="row mb-3">
+                        <div class="col-sm-6">
+                            <small class="text-muted">Thể loại:</small>
+                            <div>
+                                <i class="bi bi-tags me-1"></i>@Model.Sach.TheLoai.TenTheLoai
+                            </div>
+                        </div>
+                        <div class="col-sm-6">
+                            <small class="text-muted">Tác giả:</small>
+                            <div>
+                                <i class="bi bi-person me-1"></i>@Model.Sach.TacGia.TenTacGia
+                            </div>
+                        </div>
+                        <div class="col-sm-6 mt-2">
+                            <small class="text-muted">Quốc gia:</small>
+                            <div>
+                                <i class="bi bi-globe me-1"></i>@Model.Sach.TacGia.QuocGia
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thông tin chi tiết -->
+                <div class="mb-4">
+                    <h5 class="mb-3">
+                        <i class="bi bi-info-circle me-2"></i>Thông tin chi tiết
+                    </h5>
+                    <div class="table-responsive">
+                        <table class="table table-borderless">
+                            <tbody>
+                                <tr>
+                                    <td class="text-muted" style="width: 30%;">Tên sách:</td>
+                                    <td class="fw-medium">@Model.Sach.TenSach</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Thể loại:</td>
+                                    <td>
+                                        <span class="badge bg-secondary">@Model.Sach.TheLoai.TenTheLoai</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Tác giả:</td>
+                                    <td class="fw-medium">@Model.Sach.TacGia.TenTacGia</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Quốc gia:</td>
+                                    <td>@Model.Sach.TacGia.QuocGia</td>
+                                </tr>
+                                <tr>
+                                    <td class="text-muted">Số lượng:</td>
+                                    <td>
+                                        @if (Model.Sach.SoLuong > 0)
+                                        {
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-check-circle me-1"></i>Có sẵn (@Model.Sach.SoLuong cuốn)
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">
+                                                <i class="bi bi-x-circle me-1"></i>Hết sách
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Hướng dẫn mượn sách -->
+                <div class="card bg-light border-0">
+                    <div class="card-body">
+                        <h6 class="card-title">
+                            <i class="bi bi-question-circle me-2"></i>Hướng dẫn mượn sách
+                        </h6>
+                        <ol class="mb-0">
+                            <li class="mb-2">
+                                <strong>Cách 1 - Mượn trực tiếp:</strong> Đến thư viện, mang theo thẻ thư viện và CCCD để làm thủ tục mượn sách
+                            </li>
+                            @if (Model.Sach.HasQrCode)
+                            {
+                            <li class="mb-2">
+                                    <strong>Cách 2 - Gửi yêu cầu online:</strong> 
+                                    <a href="@($"{Context.Request.Scheme}://{Context.Request.Host}/Public/Sach/{Model.Sach.ID_Sach}")" target="_blank" class="text-decoration-none">
+                                        Quét QR code hoặc click vào đây
+                                    </a> để gửi yêu cầu mượn, sau đó đến thư viện nhận sách
+                            </li>
+                            }
+                            <li class="mb-2">
+                                <strong>Thời gian mượn:</strong> Thời gian mượn tối đa là 14 ngày
+                            </li>
+                            <li class="mb-0">
+                                <strong>Trả sách:</strong> Trả sách đúng hạn để tránh bị phạt
+                            </li>
+                        </ol>
+                    </div>
+                </div>
+
+                <!-- Quick Action Buttons -->
+                @if (Model.Sach.HasQrCode && Model.Sach.SoLuong > 0)
+                {
+                    <div class="mt-4">
+                        <div class="d-grid gap-2 d-md-block">
+                            <a href="@($"{Context.Request.Scheme}://{Context.Request.Host}/Public/Sach/{Model.Sach.ID_Sach}")" 
+                               target="_blank" class="btn btn-success">
+                                <i class="bi bi-send me-1"></i>Gửi yêu cầu mượn online
+                            </a>
+                            <button type="button" class="btn btn-outline-primary" onclick="showQrModal()">
+                                <i class="bi bi-qr-code me-1"></i>Hiển thị QR Code
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- QR Code Modal -->
+@if (Model.Sach.HasQrCode)
+{
+    <div class="modal fade" id="qrModal" tabindex="-1" aria-labelledby="qrModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="qrModalLabel">
+                        <i class="bi bi-qr-code me-2"></i>QR Code - @Model.Sach.TenSach
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <div class="mb-3">
+                        <img src="@Model.Sach.QrCodePath" alt="QR Code" 
+                             style="width: 300px; height: 300px;" 
+                             class="img-fluid border rounded">
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Hướng dẫn:</strong><br>
+                        Quét mã QR này bằng camera điện thoại để truy cập nhanh trang gửi yêu cầu mượn sách
+                    </div>
+                    <div class="text-muted small">
+                        <strong>URL:</strong><br>
+                        <code>@($"{Context.Request.Scheme}://{Context.Request.Host}/Public/Sach/{Model.Sach.ID_Sach}")</code>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <a href="@($"{Context.Request.Scheme}://{Context.Request.Host}/Public/Sach/{Model.Sach.ID_Sach}")"
+                       target="_blank" class="btn btn-primary">
+                        <i class="bi bi-box-arrow-up-right me-1"></i>Mở trang yêu cầu
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Modal Đặt Chỗ -->
+<div class="modal fade" id="datChoModal" tabindex="-1" aria-labelledby="datChoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form asp-controller="DocGia" asp-action="DatCho" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="datChoModalLabel">Xác nhận đặt chỗ</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="idSach" value="@Model.Sach.ID_Sach" />
+                    <p>Bạn có chắc chắn muốn đặt chỗ cho cuốn sách <strong>"@Model.Sach.TenSach"</strong>?</p>
+                    <p class="text-muted">Khi có sách, hệ thống sẽ gửi thông báo cho bạn. Bạn sẽ có <strong>@QuanLyThuVien.Models.CauHinhDatCho.SoNgayHetHan ngày</strong> để đến thư viện nhận sách trước khi lượt đặt chỗ của bạn hết hạn.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-bookmark-check-fill me-1"></i>Xác nhận
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Sách liên quan -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-book me-2"></i>Sách cùng thể loại
+                    </h5>
+                    <div>
+                        <a href="@Url.Action("TraCuuSach", "DocGia", new { theLoai = Model.Sach.ID_TheLoai })" class="btn btn-outline-primary btn-sm me-2">
+                            <i class="bi bi-search me-1"></i>Xem tất cả sách @Model.Sach.TheLoai.TenTheLoai
+                        </a>
+                        <a href="@Url.Action("TraCuuSach", "DocGia", new { tacGia = Model.Sach.ID_TacGia })" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-person me-1"></i>Sách của @Model.Sach.TacGia.TenTacGia
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="relatedBooks" class="row">
+                    <!-- Sách liên quan sẽ được load bằng AJAX -->
+                    <div class="col-12 text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Đang tải...</span>
+                        </div>
+                        <p class="text-muted mt-2">Đang tải sách liên quan...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .book-cover {
+        max-height: 400px;
+        width: auto;
+        transition: transform 0.3s ease;
+    }
+    
+    .book-cover:hover {
+        transform: scale(1.05);
+    }
+    
+    .no-image-placeholder {
+        padding: 2rem 0;
+    }
+    
+    .table td {
+        padding: 0.75rem 0.5rem;
+        vertical-align: middle;
+    }
+    
+    .card {
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    }
+    
+    .badge {
+        font-size: 0.75rem;
+    }
+    
+    .related-book-item {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .related-book-item:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
+    }
+    
+    .related-book-img {
+        height: 150px;
+        object-fit: cover;
+        width: 100%;
+    }
+    
+    .alert {
+        border: none;
+        border-left: 4px solid;
+    }
+    
+    .alert-success {
+        border-left-color: #28a745;
+        background-color: #d4edda;
+        color: #155724;
+    }
+    
+    .alert-danger {
+        border-left-color: #dc3545;
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Load related books
+        loadRelatedBooks();
+        
+        function loadRelatedBooks() {
+            // Simulate loading related books
+            setTimeout(function() {
+                const relatedBooksContainer = document.getElementById('relatedBooks');
+                
+                // Simulate some related books data
+                const relatedBooks = [
+                    {
+                        id: 1,
+                        title: 'Sách liên quan 1',
+                        author: 'Tác giả A',
+                        available: true,
+                        image: null
+                    },
+                    {
+                        id: 2,
+                        title: 'Sách liên quan 2',
+                        author: 'Tác giả B',
+                        available: false,
+                        image: null
+                    }
+                ];
+                
+                if (relatedBooks.length > 0) {
+                    let html = '';
+                    relatedBooks.forEach(book => {
+                        html += `
+                            <div class="col-md-6 col-lg-3 mb-3">
+                                <div class="card border-0 shadow-sm related-book-item h-100">
+                                    <div class="card-img-container" style="height: 150px; overflow: hidden;">
+                                        ${book.image ? 
+                                            `<img src="${book.image}" class="card-img-top related-book-img" alt="${book.title}">` :
+                                            `<div class="d-flex align-items-center justify-content-center h-100 bg-light">
+                                                <i class="bi bi-book text-muted" style="font-size: 2rem;"></i>
+                                            </div>`
+                                        }
+                                    </div>
+                                    <div class="card-body d-flex flex-column">
+                                        <h6 class="card-title mb-2" title="${book.title}">
+                                            ${book.title.length > 30 ? book.title.substring(0, 30) + '...' : book.title}
+                                        </h6>
+                                        <p class="card-text small text-muted mb-2">${book.author}</p>
+                                        <div class="mt-auto">
+                                            <span class="badge ${book.available ? 'bg-success' : 'bg-danger'} mb-2">
+                                                ${book.available ? 'Có sẵn' : 'Hết sách'}
+                                            </span>
+                                            <div class="d-grid">
+                                                <a href="/DocGia/ChiTietSach/${book.id}" class="btn btn-outline-primary btn-sm">
+                                                    <i class="bi bi-eye me-1"></i>Xem chi tiết
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    relatedBooksContainer.innerHTML = html;
+                } else {
+                    relatedBooksContainer.innerHTML = `
+                        <div class="col-12 text-center py-4">
+                            <i class="bi bi-book text-muted" style="font-size: 3rem;"></i>
+                            <p class="text-muted mt-2">Không có sách liên quan</p>
+                        </div>
+                    `;
+                }
+            }, 1500);
+        }
+    });
+
+    // Function to show QR Code modal
+    function showQrModal() {
+        var qrModal = new bootstrap.Modal(document.getElementById('qrModal'));
+        qrModal.show();
+    }
+</script> 

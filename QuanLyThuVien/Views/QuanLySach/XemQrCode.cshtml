@@ -1,0 +1,178 @@
+@model Sach
+@{
+    ViewData["Title"] = "QR Code - " + Model.TenSach;
+}
+
+<main>
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="bi bi-qr-code me-2"></i>
+                        QR Code - @Model.TenSach
+                    </h4>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        <!-- Book Info -->
+                        <div class="col-md-6">
+                            <h5 class="text-primary mb-3">Thông tin sách</h5>
+                            
+                            @if (!string.IsNullOrEmpty(Model.UrlImg))
+                            {
+                                <div class="text-center mb-3">
+                                    <img src="@Model.UrlImg" alt="@Model.TenSach" 
+                                         style="width: 150px; height: 200px; object-fit: cover;" 
+                                         class="rounded shadow">
+                                </div>
+                            }
+                            
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Tên sách:</strong></td>
+                                    <td>@Model.TenSach</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Số lượng:</strong></td>
+                                    <td>
+                                        <span class="@Model.CssClassTonKho fw-bold">
+                                            @Model.SoLuong
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Trạng thái:</strong></td>
+                                    <td>
+                                        <span class="badge @(Model.IsOutOfStock ? "bg-danger" : Model.IsLowStock ? "bg-warning text-dark" : "bg-success")">
+                                            @Model.TrangThaiTonKho
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Giá tiền:</strong></td>
+                                    <td class="text-success fw-bold">@Model.GiaTien.ToString("N0") VNĐ</td>
+                                </tr>
+                            </table>
+                            
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle me-2"></i>
+                                <strong>URL Public:</strong><br>
+                                <small class="text-muted">@ViewBag.PublicUrl</small>
+                            </div>
+                        </div>
+                        
+                        <!-- QR Code -->
+                        <div class="col-md-6 text-center">
+                            <h5 class="text-primary mb-3">Mã QR Code</h5>
+                            
+                            @if (Model.HasQrCode)
+                            {
+                                <div class="p-3 bg-light rounded mb-3">
+                                    <img src="@Model.QrCodePath" alt="QR Code" 
+                                         style="width: 250px; height: 250px;" 
+                                         class="img-fluid border">
+                                </div>
+                                
+                                <div class="btn-group d-grid gap-2">
+                                    <a asp-controller="QuanLySach" asp-action="DownloadQrCode" asp-route-id="@Model.ID_Sach" 
+                                       class="btn btn-success">
+                                        <i class="bi bi-download me-2"></i>
+                                        Tải QR Code
+                                    </a>
+                                    <button type="button" class="btn btn-outline-primary" onclick="copyToClipboard('@ViewBag.PublicUrl')">
+                                        <i class="bi bi-clipboard me-2"></i>
+                                        Copy URL
+                                    </button>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning">
+                                    <i class="bi bi-exclamation-triangle me-2"></i>
+                                    QR Code chưa được tạo cho sách này.
+                                </div>
+                                <button type="button" class="btn btn-primary" onclick="taoQrCode(@Model.ID_Sach)">
+                                    <i class="bi bi-qr-code me-2"></i>
+                                    Tạo QR Code
+                                </button>
+                            }
+                            
+                            <div class="mt-4">
+                                <small class="text-muted">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    Độc giả có thể quét mã này để xem thông tin sách và gửi yêu cầu mượn
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer text-center">
+                    <a asp-controller="QuanLySach" asp-action="Index" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-2"></i>
+                        Quay lại danh sách
+                    </a>
+                    <a asp-controller="QuanLySach" asp-action="Details" asp-route-id="@Model.ID_Sach" class="btn btn-outline-primary">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Xem chi tiết sách
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center p-4">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mb-0">Đang tạo QR Code...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function taoQrCode(sachId) {
+        const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+        loadingModal.show();
+        
+        try {
+            const response = await fetch('/QuanLySach/TaoQrCode', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: `id=${sachId}`
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                toastr.success('QR Code đã được tạo thành công!');
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1000);
+            } else {
+                toastr.error(result.message || 'Có lỗi xảy ra khi tạo QR Code!');
+            }
+        } catch (error) {
+            toastr.error('Có lỗi xảy ra khi tạo QR Code!');
+        } finally {
+            loadingModal.hide();
+        }
+    }
+    
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(function() {
+            toastr.success('Đã copy URL vào clipboard!');
+        }, function() {
+            toastr.error('Không thể copy URL!');
+        });
+    }
+</script> 

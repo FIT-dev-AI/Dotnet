@@ -1,0 +1,117 @@
+@model List<QuanLyThuVien.Models.CTPhieuMuon>
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<QuanLyThuVien.Resources.SharedResource> Localizer
+@{
+    ViewData["Title"] = @Localizer["ReturnRequest_Title"];
+    Layout = "~/Views/Shared/_LayoutDocGia.cshtml";
+}
+
+<div class="container mt-4">
+    <h2 class="text-center mb-4">@Localizer["ReturnRequest_Title"]</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center">
+            <i class="fas fa-info-circle"></i> @Localizer["ReturnRequest_NoBooks"]
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead class="table-primary">
+                    <tr>
+                        <th>@Localizer["BookTitle"]</th>
+                        <th>@Localizer["BorrowedQuantity"]</th>
+                        <th>@Localizer["BorrowDate"]</th>
+                        <th>@Localizer["DueDate"]</th>
+                        <th>@Localizer["Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.Sach.TenSach</td>
+                            <td>@item.SoLuongMuon</td>
+                            <td>@item.PhieuMuon.NgayTaoPhieu.ToString("dd/MM/yyyy")</td>
+                            <td>@item.PhieuMuon.NgayHenTra.ToString("dd/MM/yyyy")</td>
+                            <td>
+                                <button type="button" class="btn btn-primary btn-sm btn-return"
+                                        data-id-phieumuon="@item.ID_PhieuMuon"
+                                        data-id-sach="@item.ID_Sach"
+                                        data-ten-sach="@item.Sach.TenSach">
+                                    <i class="fas fa-undo"></i> @Localizer["ReturnRequest_CreateRequest"]
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="returnModal" tabindex="-1" aria-labelledby="returnModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="returnModalLabel">@Localizer["ReturnRequest_ConfirmReturn"]</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p>@Localizer["ReturnRequest_ConfirmMessage"] <strong id="bookNameToReturn"></strong>?</p>
+        <form id="returnForm" asp-action="TaoYeuCauTraSach" asp-controller="DocGia" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" id="idPhieuMuon" name="idPhieuMuon" />
+            <input type="hidden" id="idSach" name="idSach" />
+            <div class="mb-3">
+                <label for="lyDo" class="form-label">@Localizer["ReturnRequest_ReasonLabel"]</label>
+                <textarea class="form-control" id="lyDo" name="lyDo" rows="3" placeholder="@Localizer["ReturnRequest_ReasonPlaceholder"]"></textarea>
+            </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@Localizer["Cancel"]</button>
+        <button type="button" class="btn btn-primary" id="submitReturnBtn">@Localizer["Send"]</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+@section Scripts {
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const returnModalEl = document.getElementById('returnModal');
+        if (!returnModalEl) return;
+
+        const returnModal = new bootstrap.Modal(returnModalEl);
+        
+        // Event listener for all return request buttons
+        document.querySelectorAll('.btn-return').forEach(button => {
+            button.addEventListener('click', function () {
+                const idPhieuMuon = this.dataset.idPhieumuon;
+                const idSach = this.dataset.idSach;
+                const tenSach = this.dataset.tenSach;
+
+                // Populate the modal's form
+                document.getElementById('idPhieuMuon').value = idPhieuMuon;
+                document.getElementById('idSach').value = idSach;
+                document.getElementById('bookNameToReturn').innerText = tenSach;
+                
+                returnModal.show();
+            });
+        });
+
+        // Event listener for the form submission button inside the modal
+        const submitBtn = document.getElementById('submitReturnBtn');
+        if (submitBtn) {
+            submitBtn.addEventListener('click', function() {
+                document.getElementById('returnForm').submit();
+            });
+        }
+    });
+</script>
+} 

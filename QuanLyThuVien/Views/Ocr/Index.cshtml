@@ -1,0 +1,429 @@
+@model QuanLyThuVien.Services.BookOcrResult
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using QuanLyThuVien.Resources
+@inject IViewLocalizer Localizer
+@inject IStringLocalizer<SharedResource> SharedLocalizer
+
+@{
+    ViewData["Title"] = SharedLocalizer["OcrExtractTitle"];
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white p-3">
+                    <h4 class="card-title mb-0">
+                        <i class="bi bi-camera-fill me-2"></i>
+                        @SharedLocalizer["OcrExtractHeader"]
+                    </h4>
+                    <p class="mb-0 mt-1 opacity-75">
+                        @SharedLocalizer["OcrExtractDescription"]
+                    </p>
+                </div>
+                <div class="card-body">
+                    
+                    <!-- Upload Form -->
+                    <div class="row">
+                        <div class="col-lg-6 col-md-12">
+                            <h5 class="text-primary mb-3">
+                                <i class="bi bi-upload me-2"></i>
+                                @SharedLocalizer["UploadImage"]
+                            </h5>
+                            
+                            <form asp-action="UploadAndProcessImage" method="post" enctype="multipart/form-data" id="uploadForm">
+                                <div class="mb-3">
+                                    <div class="drag-drop-area" id="dragDropArea">
+                                        <div class="text-center p-4">
+                                            <i class="bi bi-cloud-upload display-4 text-muted mb-3"></i>
+                                            <p class="mb-2">@SharedLocalizer["DragDropOr"]</p>
+                                            <input type="file" name="imageFile" id="imageFile" accept="image/*" class="d-none" />
+                                            <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('imageFile').click()">
+                                                <i class="bi bi-folder2-open me-2"></i>@SharedLocalizer["ChooseFile"]
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3" id="fileInfo" style="display: none;">
+                                    <div class="alert alert-info">
+                                        <i class="bi bi-info-circle me-2"></i>
+                                        <span id="fileName"></span> (<span id="fileSize"></span>)
+                                    </div>
+                                </div>
+
+                                <div class="mb-3" id="imagePreview" style="display: none;">
+                                    <img id="previewImg" src="" alt="Ảnh xem trước" class="img-thumbnail" style="max-height: 200px;" />
+                                </div>
+
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-primary btn-lg" id="processBtn" disabled>
+                                        <i class="bi bi-magic me-2"></i>@SharedLocalizer["ExtractInfo"]
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" id="processAjaxBtn" disabled>
+                                        <i class="bi bi-lightning-fill me-2"></i>@SharedLocalizer["FastProcessAjax"]
+                                    </button>
+                                </div>
+                            </form>
+
+                            <div class="mt-3">
+                                <small class="text-muted">
+                                    <i class="bi bi-exclamation-triangle me-1"></i>
+                                    @SharedLocalizer["OcrSupport"]<br>
+                                    <i class="bi bi-lightbulb me-1"></i>
+                                    @SharedLocalizer["OcrTip"]
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Results Column -->
+                        <div class="col-lg-6 col-md-12">
+                            <h5 class="text-success mb-3">
+                                <i class="bi bi-clipboard-data me-2"></i>
+                                @SharedLocalizer["ExtractionResult"]
+                            </h5>
+
+                            @if (!string.IsNullOrEmpty(Model.ImagePath))
+                            {
+                                <div class="mb-3">
+                                    <img src="@Model.ImagePath" alt="Ảnh đã xử lý" class="img-thumbnail" style="max-height: 150px;" />
+                                </div>
+                            }
+
+                            <div id="ocrResults">
+                                @if (Model.IsSuccess || !string.IsNullOrEmpty(Model.TenSach) || !string.IsNullOrEmpty(Model.TacGia))
+                                {
+                                    <div class="alert alert-success">
+                                        <i class="bi bi-check-circle me-2"></i>
+                                        @SharedLocalizer["Accuracy"]: <strong>@Model.ConfidenceScore.ToString("F1")%</strong>
+                                    </div>
+
+                                    <form id="bookInfoForm">
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">@SharedLocalizer["BookTitle"]</label>
+                                            <input type="text" class="form-control" name="TenSach" value="@Model.TenSach" />
+                                            @if (Model.PossibleTitles.Any())
+                                            {
+                                                <div class="mt-1">
+                                                    <small class="text-muted">@SharedLocalizer["OtherSuggestions"]:</small>
+                                                    @foreach (var title in Model.PossibleTitles.Take(2))
+                                                    {
+                                                        <span class="badge bg-light text-dark me-1 title-suggestion" style="cursor: pointer;">@title</span>
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">@SharedLocalizer["Author"]</label>
+                                            <input type="text" class="form-control" name="TacGia" value="@Model.TacGia" />
+                                            @if (Model.PossibleAuthors.Any())
+                                            {
+                                                <div class="mt-1">
+                                                    <small class="text-muted">@SharedLocalizer["OtherSuggestions"]:</small>
+                                                    @foreach (var author in Model.PossibleAuthors.Take(2))
+                                                    {
+                                                        <span class="badge bg-light text-dark me-1 author-suggestion" style="cursor: pointer;">@author</span>
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-bold">@SharedLocalizer["Publisher"]</label>
+                                                    <input type="text" class="form-control" name="NhaXuatBan" value="@Model.NhaXuatBan" />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="mb-3">
+                                                    <label class="form-label fw-bold">@SharedLocalizer["PublicationYear"]</label>
+                                                    <input type="text" class="form-control" name="NamXuatBan" value="@Model.NamXuatBan" />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="mb-3">
+                                            <label class="form-label fw-bold">@SharedLocalizer["Language"]</label>
+                                            <select class="form-select" name="NgonNgu">
+                                                <option value="Tiếng Việt" selected="@(Model.NgonNgu == "Tiếng Việt")">Tiếng Việt</option>
+                                                <option value="English" selected="@(Model.NgonNgu == "English")">English</option>
+                                                <option value="Khác">Khác</option>
+                                            </select>
+                                        </div>
+
+                                        <div class="d-grid gap-2">
+                                            <button type="button" id="addBookBtn" class="btn btn-success">
+                                                <i class="bi bi-plus-circle me-2"></i>@SharedLocalizer["AddNewBookWithInfo"]
+                                            </button>
+                                            <button type="button" class="btn btn-secondary" onclick="copyToClipboard()">
+                                                <i class="bi bi-clipboard me-2"></i>@SharedLocalizer["CopyInfo"]
+                                            </button>
+                                        </div>
+                                    </form>
+
+                                    @if (!string.IsNullOrEmpty(Model.RawText))
+                                    {
+                                        <div class="mt-4">
+                                            <button class="btn btn-outline-info btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#rawTextCollapse">
+                                                <i class="bi bi-eye me-1"></i>@SharedLocalizer["ViewRawText"]
+                                            </button>
+                                            <div class="collapse mt-2" id="rawTextCollapse">
+                                                <div class="card card-body bg-light">
+                                                    <small class="font-monospace">@Model.RawText</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="text-center text-muted py-5">
+                                        <i class="bi bi-image display-4 mb-3"></i>
+                                        <p>@SharedLocalizer["UploadToStart"]</p>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center py-4">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <h5>@SharedLocalizer["ProcessingImage"]</h5>
+                <p class="text-muted mb-0">@SharedLocalizer["PleaseWait"]</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.drag-drop-area {
+    border: 2px dashed #ccc;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+    background-color: #f8f9fa;
+}
+
+.drag-drop-area:hover, .drag-drop-area.drag-over {
+    border-color: #007bff;
+    background-color: #e3f2fd;
+}
+
+.title-suggestion, .author-suggestion {
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.title-suggestion:hover, .author-suggestion:hover {
+    background-color: #007bff !important;
+    color: white !important;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dragDropArea = document.getElementById('dragDropArea');
+    const fileInput = document.getElementById('imageFile');
+    const fileInfo = document.getElementById('fileInfo');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+    const imagePreview = document.getElementById('imagePreview');
+    const previewImg = document.getElementById('previewImg');
+    const processBtn = document.getElementById('processBtn');
+    const processAjaxBtn = document.getElementById('processAjaxBtn');
+    const uploadForm = document.getElementById('uploadForm');
+
+    // Drag and drop functionality
+    dragDropArea.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        dragDropArea.classList.add('drag-over');
+    });
+
+    dragDropArea.addEventListener('dragleave', function(e) {
+        e.preventDefault();
+        dragDropArea.classList.remove('drag-over');
+    });
+
+    dragDropArea.addEventListener('drop', function(e) {
+        e.preventDefault();
+        dragDropArea.classList.remove('drag-over');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            handleFileSelect(files[0]);
+        }
+    });
+
+    fileInput.addEventListener('change', function(e) {
+        if (e.target.files.length > 0) {
+            handleFileSelect(e.target.files[0]);
+        }
+    });
+
+    function handleFileSelect(file) {
+        fileName.textContent = file.name;
+        fileSize.textContent = formatFileSize(file.size);
+        fileInfo.style.display = 'block';
+        
+        // Preview image
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            previewImg.src = e.target.result;
+            imagePreview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+        
+        processBtn.disabled = false;
+        processAjaxBtn.disabled = false;
+    }
+
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    // AJAX Processing
+    processAjaxBtn.addEventListener('click', function() {
+        const file = fileInput.files[0];
+        if (!file) return;
+
+        const formData = new FormData();
+        formData.append('imageFile', file);
+
+        const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+        loadingModal.show();
+
+        fetch('/Ocr/ProcessImageAjax', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            loadingModal.hide();
+            updateResultsAjax(data);
+        })
+        .catch(error => {
+            loadingModal.hide();
+            console.error('Error:', error);
+            alert('Có lỗi xảy ra khi xử lý ảnh');
+        });
+    });
+
+    function updateResultsAjax(data) {
+        const resultsDiv = document.getElementById('ocrResults');
+        if (data.success) {
+            resultsDiv.innerHTML = `
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle me-2"></i>
+                    Độ chính xác: <strong>${data.confidence.toFixed(1)}%</strong>
+                </div>
+                <form id="bookInfoForm">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tên sách</label>
+                        <input type="text" class="form-control" value="${data.tenSach || ''}" />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Tác giả</label>
+                        <input type="text" class="form-control" value="${data.tacGia || ''}" />
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Nhà xuất bản</label>
+                                <input type="text" class="form-control" value="${data.nhaXuatBan || ''}" />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Năm xuất bản</label>
+                                <input type="text" class="form-control" value="${data.namXuatBan || ''}" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <a href="/QuanLySach/Create" class="btn btn-success">
+                            <i class="bi bi-plus-circle me-2"></i>Thêm sách mới với thông tin này
+                        </a>
+                        <button type="button" class="btn btn-secondary" onclick="copyToClipboard()">
+                            <i class="bi bi-clipboard me-2"></i>Sao chép thông tin
+                        </button>
+                    </div>
+                </form>
+            `;
+        } else {
+            resultsDiv.innerHTML = `
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    ${data.message}
+                </div>
+            `;
+        }
+    }
+
+    // Suggestion clicks
+    document.addEventListener('click', function(e) {
+        if (e.target.classList.contains('title-suggestion')) {
+            const titleInput = document.querySelector('input[type="text"]');
+            if (titleInput) titleInput.value = e.target.textContent;
+        }
+        if (e.target.classList.contains('author-suggestion')) {
+            const authorInput = document.querySelectorAll('input[type="text"]')[1];
+            if (authorInput) authorInput.value = e.target.textContent;
+        }
+    });
+
+    // Form submission with loading
+    uploadForm.addEventListener('submit', function() {
+        const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+        loadingModal.show();
+    });
+
+    // Thêm sự kiện cho nút "Thêm sách mới"
+    const addBookBtn = document.getElementById('addBookBtn');
+    if(addBookBtn) {
+        addBookBtn.addEventListener('click', function() {
+            const form = document.getElementById('bookInfoForm');
+            const tenSach = form.querySelector('input[name="TenSach"]').value;
+            const tacGia = form.querySelector('input[name="TacGia"]').value;
+            const nhaXuatBan = form.querySelector('input[name="NhaXuatBan"]').value;
+            const namXuatBan = form.querySelector('input[name="NamXuatBan"]').value;
+            const ngonNgu = form.querySelector('select[name="NgonNgu"]').value;
+
+            const url = `@Url.Action("Create", "QuanLySach")?TenSach=${encodeURIComponent(tenSach)}&TacGia=${encodeURIComponent(tacGia)}&NhaXuatBan=${encodeURIComponent(nhaXuatBan)}&NamXuatBan=${encodeURIComponent(namXuatBan)}&NgonNgu=${encodeURIComponent(ngonNgu)}`;
+            
+            window.location.href = url;
+        });
+    }
+});
+
+function copyToClipboard() {
+    const inputs = document.querySelectorAll('#bookInfoForm input, #bookInfoForm select');
+    let text = '';
+    inputs.forEach((input, index) => {
+        const label = input.closest('.mb-3').querySelector('label').textContent;
+        text += `${label}: ${input.value}\n`;
+    });
+    
+    navigator.clipboard.writeText(text).then(() => {
+        alert('Đã sao chép thông tin vào clipboard!');
+    });
+}
+</script> 

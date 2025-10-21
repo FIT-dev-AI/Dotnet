@@ -1,0 +1,393 @@
+@model QuanLyThuVien.Models.DocGia
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using QuanLyThuVien.Resources
+@inject IStringLocalizer<SharedResource> Localizer
+@{
+    ViewData["Title"] = @Localizer["PersonalInfo_PageTitle"];
+    Layout = "~/Views/Shared/_LayoutDocGia.cshtml";
+}
+
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="bi bi-person-circle me-2"></i>@Localizer["PersonalInfo_PageTitle"]
+    </h1>
+    <div class="text-muted">
+        @Localizer["PersonalInfo_Subtitle"]
+    </div>
+</div>
+
+<div class="row">
+    <!-- Thông tin cá nhân -->
+    <div class="col-lg-8 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pb-0">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-person me-2"></i>@Localizer["PersonalInfo_ReaderInfo_Title"]
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted small">@Localizer["PersonalInfo_FullName"]</label>
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-@(Model.GioiTinh == "Nam" ? "person" : "person-fill") me-1"></i>
+                            <span class="fw-medium">@Model.TenDocGia</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted small">@Localizer["PersonalInfo_DOB"]</label>
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-calendar-date me-1"></i>
+                            <span class="fw-medium">@Model.NgaySinh.ToString("dd/MM/yyyy")</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted small">@Localizer["PersonalInfo_NationalID"]</label>
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-credit-card me-1"></i>
+                            <span class="fw-medium">@Model.SoCCCD</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted small">@Localizer["PersonalInfo_PhoneNumber"]</label>
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-phone me-1"></i>
+                            <span class="fw-medium">@Model.SDT</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted small">@Localizer["PersonalInfo_Email"]</label>
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-envelope me-1"></i>
+                            <span class="fw-medium">@Model.Email</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted small">@Localizer["PersonalInfo_Address"]</label>
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-geo-alt me-1"></i>
+                            <span class="fw-medium">@Model.DiaChi</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thông tin tài khoản -->
+        <div class="card border-0 shadow-sm mt-4">
+            <div class="card-header bg-transparent border-0 pb-0">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-shield-lock me-2"></i>@Localizer["PersonalInfo_AccountInfo_Title"]
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted small">@Localizer["PersonalInfo_Username"]</label>
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-person me-1"></i>
+                            <span class="fw-medium">@Model.TaiKhoan.TenDangNhap</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted small">@Localizer["PersonalInfo_Role"]</label>
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-book me-1"></i>@Localizer["PersonalInfo_Role_Reader"]
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thẻ thư viện -->
+    <div class="col-lg-4 mb-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pb-0">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-credit-card me-2"></i>@Localizer["PersonalInfo_LibraryCard_Title"]
+                </h5>
+            </div>
+            <div class="card-body">
+                <!-- Thiết kế thẻ thư viện -->
+                <div class="library-card mb-3">
+                    <div class="card-front">
+                        <div class="card-header-section">
+                            <div class="library-logo">
+                                <i class="bi bi-book"></i>
+                            </div>
+                            <div class="library-name">
+                                <h6 class="mb-0">Bookly</h6>
+                                <small>@Localizer["PersonalInfo_LibraryCard_LibraryName"]</small>
+                            </div>
+                        </div>
+                        
+                        <div class="card-body-section">
+                            <div class="card-number">
+                                #@Model.ID_The.ToString("D6")
+                            </div>
+                            <div class="card-holder">
+                                <div class="label">@Localizer["PersonalInfo_LibraryCard_ReaderName"]</div>
+                                <div class="name">@Model.TenDocGia</div>
+                            </div>
+                            <div class="card-dates">
+                                <div class="date-item">
+                                    <div class="label">@Localizer["PersonalInfo_LibraryCard_StartDate"]</div>
+                                    <div class="date">@Model.TheThuVien.NgayBD.ToString("MM/yy")</div>
+                                </div>
+                                <div class="date-item">
+                                    <div class="label">@Localizer["PersonalInfo_LibraryCard_ExpiryDate"]</div>
+                                    <div class="date">@Model.TheThuVien.NgayHetHan.ToString("MM/yy")</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thông tin chi tiết -->
+                <div class="row">
+                    <div class="col-12 mb-2">
+                        <small class="text-muted">@Localizer["PersonalInfo_Card_StartDate"]</small>
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-calendar me-1"></i>
+                            <span class="fw-medium">@Model.TheThuVien.NgayBD.ToString("dd/MM/yyyy")</span>
+                        </div>
+                    </div>
+                    <div class="col-12 mb-3">
+                        <small class="text-muted">@Localizer["PersonalInfo_Card_ExpiryDate"]</small>
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-calendar-x me-1"></i>
+                            <span class="fw-medium">@Model.TheThuVien.NgayHetHan.ToString("dd/MM/yyyy")</span>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        @if (Model.TheThuVien.NgayHetHan >= DateTime.Now)
+                        {
+                            <div class="alert alert-success py-2 px-3 small">
+                                <i class="bi bi-check-circle me-1"></i>@Localizer["PersonalInfo_Card_Status_Valid"]
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-danger py-2 px-3 small">
+                                <i class="bi bi-x-circle me-1"></i>@Localizer["PersonalInfo_Card_Status_Expired"]
+                            </div>
+                        }
+                        
+                        @if (Model.TheThuVien.NgayHetHan < DateTime.Now.AddDays(30) && Model.TheThuVien.NgayHetHan >= DateTime.Now)
+                        {
+                            <div class="alert alert-warning py-2 px-3 small mt-2">
+                                <i class="bi bi-exclamation-triangle me-1"></i>
+                                @Localizer["PersonalInfo_Card_Status_ExpiringSoon"]
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Thống kê hoạt động -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pb-0">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-bar-chart me-2"></i>@Localizer["PersonalInfo_ActivityStats_Title"]
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-item">
+                            <i class="bi bi-book text-primary mb-2" style="font-size: 2rem;"></i>
+                            <h4 class="mb-1">@ViewBag.TongSachDaMuon</h4>
+                            <small class="text-muted">@Localizer["PersonalInfo_ActivityStats_TotalBorrowed"]</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-item">
+                            <i class="bi bi-clock text-warning mb-2" style="font-size: 2rem;"></i>
+                            <h4 class="mb-1">@ViewBag.SachDangMuon</h4>
+                            <small class="text-muted">@Localizer["PersonalInfo_ActivityStats_OnLoan"]</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-item">
+                            <i class="bi bi-check-circle text-success mb-2" style="font-size: 2rem;"></i>
+                            <h4 class="mb-1">@ViewBag.SachDaTra</h4>
+                            <small class="text-muted">@Localizer["PersonalInfo_ActivityStats_Returned"]</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <div class="stat-item">
+                            <i class="bi bi-exclamation-triangle text-danger mb-2" style="font-size: 2rem;"></i>
+                            <h4 class="mb-1">@ViewBag.SachQuaHan</h4>
+                            <small class="text-muted">@Localizer["PersonalInfo_ActivityStats_Overdue"]</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-3">
+                    <a href="@Url.Action("LichSuMuon", "DocGia")" class="btn btn-outline-primary">
+                        <i class="bi bi-clock-history me-1"></i>@Localizer["PersonalInfo_ActivityStats_ViewHistory"]
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Liên hệ hỗ trợ -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <h6 class="mb-3">
+                    <i class="bi bi-headset me-2"></i>@Localizer["PersonalInfo_Support_Title"]
+                </h6>
+                <p class="text-muted mb-3">
+                    @Localizer["PersonalInfo_Support_Message"]
+                </p>
+                <div class="d-flex justify-content-center gap-3">
+                    <span class="text-muted">
+                        <i class="bi bi-phone me-1"></i>@Localizer["PersonalInfo_Support_Hotline"]: (024) 1234 567
+                    </span>
+                    <span class="text-muted">
+                        <i class="bi bi-envelope me-1"></i>@Localizer["PersonalInfo_Email"] library@example.com
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .library-card {
+        perspective: 1000px;
+        height: 200px;
+    }
+
+    .card-front {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 20px;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .card-front::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100px;
+        height: 100px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 50%;
+        transform: translate(30px, -30px);
+    }
+
+    .card-header-section {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .library-logo {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 10px;
+    }
+
+    .library-logo i {
+        font-size: 1.2rem;
+    }
+
+    .library-name h6 {
+        font-weight: 600;
+        letter-spacing: 1px;
+    }
+
+    .card-number {
+        font-size: 1.2rem;
+        font-weight: 600;
+        letter-spacing: 2px;
+        margin-bottom: 10px;
+    }
+
+    .card-holder .label,
+    .date-item .label {
+        font-size: 0.7rem;
+        opacity: 0.8;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .card-holder .name {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .card-dates {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .date-item .date {
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+
+    .stat-item {
+        transition: all 0.3s ease;
+        padding: 1rem;
+        border-radius: 10px;
+    }
+
+    .stat-item:hover {
+        background-color: rgba(0, 0, 0, 0.05);
+        transform: translateY(-2px);
+    }
+
+    .card {
+        transition: all 0.3s ease;
+    }
+
+    .card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+    }
+
+    .alert {
+        border: none;
+        border-left: 4px solid;
+    }
+
+    .alert-success {
+        border-left-color: #28a745;
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .alert-danger {
+        border-left-color: #dc3545;
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+
+    .alert-warning {
+        border-left-color: #ffc107;
+        background-color: #fff3cd;
+        color: #856404;
+    }
+</style> 

@@ -1,0 +1,197 @@
+﻿@model InfoBook
+@{
+    ViewData["Title"] = "Create";
+}
+
+<main>
+    <form method="post" asp-controller="QuanLySach" asp-action="Create" style="width: 50%;" enctype="multipart/form-data">
+        <fieldset>
+            <legend>Thêm sách mới</legend>
+            <div class="form-group">
+                <label asp-for="Sach.TenSach" class="form-label mt-4">Tên sách</label>
+                <input asp-for="Sach.TenSach" type="text" class="form-control" required placeholder="Nhập tên sách">
+            </div>
+            <div class="form-group">
+                <label asp-for="Sach.TacGia.TenTacGia" class="form-label mt-4">Tên tác giả</label>
+                <input asp-for="Sach.TacGia.TenTacGia" type="text" class="form-control" required placeholder="Nhập tên tác giả">
+            </div>
+            <div class="form-group">
+                <label asp-for="Sach.TacGia.QuocGia" class="form-label mt-4">Quốc gia</label>
+                <input asp-for="Sach.TacGia.QuocGia" type="text" class="form-control" required placeholder="Nhập quốc gia">
+            </div>
+            <div class="form-group">
+                <label asp-for="Sach.TheLoai.ID_TheLoai" class="form-label mt-4">Lựa chọn thể loại</label>
+                <select asp-for="Sach.TheLoai.ID_TheLoai" asp-items="Model.TheLoaiSelectList" class="form-select">
+                </select>
+            </div>
+            <div class="form-group">
+                <label asp-for="Sach.GiaTien" class="form-label mt-4">Đơn giá sách</label>
+                <input asp-for=Sach.GiaTien type="text" class="form-control" required placeholder="Nhập đơn giá">
+            </div>
+            <div class="form-group">
+                <label asp-for="Sach.SoLuong" class="form-label mt-4">Số lượng sách</label>
+                <input asp-for=Sach.SoLuong type="text" class="form-control" required placeholder="Nhập số lượng">
+            </div>
+            <div class="form-group">
+                <label class="form-label mt-4">Ảnh bìa sách</label>
+                <div class="input-group">
+                <input type="file" name="imageFile" class="form-control" accept="image/*" id="imageUpload">
+                    <button type="button" class="btn btn-outline-secondary" id="ocrButton" disabled>
+                        <i class="bi bi-magic"></i> OCR
+                    </button>
+                </div>
+                <small class="form-text text-muted">
+                    Chấp nhận file ảnh: .jpg, .jpeg, .png, .gif (Tối đa 5MB)<br>
+                    <i class="bi bi-lightbulb text-warning"></i> Tip: Nhấn nút OCR để tự động điền thông tin từ ảnh bìa sách
+                </small>
+                <div class="mt-3">
+                    <img id="imagePreview" src="#" alt="Xem trước ảnh" style="display: none; max-width: 200px; max-height: 250px; object-fit: cover; border: 1px solid #ddd; border-radius: 4px;">
+                </div>
+                
+                <!-- OCR Loading -->
+                <div class="alert alert-info mt-2" id="ocrLoading" style="display: none;">
+                    <div class="d-flex align-items-center">
+                        <div class="spinner-border spinner-border-sm me-2" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <span>Đang xử lý OCR...</span>
+                    </div>
+                </div>
+                
+                <!-- OCR Results -->
+                <div class="alert alert-success mt-2" id="ocrSuccess" style="display: none;">
+                    <i class="bi bi-check-circle me-1"></i>
+                    <span id="ocrMessage"></span>
+                    <button type="button" class="btn-close" aria-label="Close" onclick="hideOcrAlert()"></button>
+                </div>
+                
+                <!-- OCR Error -->
+                <div class="alert alert-warning mt-2" id="ocrError" style="display: none;">
+                    <i class="bi bi-exclamation-triangle me-1"></i>
+                    <span id="ocrErrorMessage"></span>
+                    <button type="button" class="btn-close" aria-label="Close" onclick="hideOcrAlert()"></button>
+                </div>
+            </div>
+            <div class="mt-3">
+                <a asp-controller="QuanLySach" asp-action="Index" class="btn btn-outline-primary" style="margin-right: 4px">Quay lại</a>
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-plus-circle"></i>&nbsp; Create
+                </button>
+            </div>
+        </fieldset>
+    </form>
+</main>
+
+<script>
+document.getElementById('imageUpload').addEventListener('change', function(event) {
+    const file = event.target.files[0];
+    const preview = document.getElementById('imagePreview');
+    const ocrButton = document.getElementById('ocrButton');
+    
+    if (file) {
+        // Kiểm tra kích thước file (5MB = 5 * 1024 * 1024 bytes)
+        if (file.size > 5 * 1024 * 1024) {
+            alert('Kích thước file quá lớn. Vui lòng chọn file nhỏ hơn 5MB.');
+            event.target.value = '';
+            preview.style.display = 'none';
+            ocrButton.disabled = true;
+            return;
+        }
+        
+        // Kiểm tra loại file
+        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+        if (!allowedTypes.includes(file.type)) {
+            alert('Chỉ chấp nhận file ảnh có định dạng .jpg, .jpeg, .png, .gif');
+            event.target.value = '';
+            preview.style.display = 'none';
+            ocrButton.disabled = true;
+            return;
+        }
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            preview.style.display = 'block';
+        };
+        reader.readAsDataURL(file);
+        
+        // Enable OCR button
+        ocrButton.disabled = false;
+    } else {
+        preview.style.display = 'none';
+        ocrButton.disabled = true;
+    }
+});
+
+// OCR functionality
+document.getElementById('ocrButton').addEventListener('click', function() {
+    const fileInput = document.getElementById('imageUpload');
+    const file = fileInput.files[0];
+    
+    if (!file) {
+        alert('Vui lòng chọn ảnh trước khi thực hiện OCR');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('imageFile', file);
+    
+    // Show loading
+    hideOcrAlert();
+    document.getElementById('ocrLoading').style.display = 'block';
+    
+    // Disable OCR button during processing
+    this.disabled = true;
+    
+    fetch('/Ocr/ProcessImageAjax', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('ocrLoading').style.display = 'none';
+        this.disabled = false;
+        
+        if (data.success) {
+            // Fill form fields with OCR results
+            if (data.tenSach) {
+                document.querySelector('input[name="Sach.TenSach"]').value = data.tenSach;
+            }
+            if (data.tacGia) {
+                document.querySelector('input[name="Sach.TacGia.TenTacGia"]').value = data.tacGia;
+            }
+            
+            // Show success message
+            document.getElementById('ocrMessage').textContent = 
+                `Đã trích xuất thông tin thành công! Độ chính xác: ${data.confidence.toFixed(1)}%`;
+            document.getElementById('ocrSuccess').style.display = 'block';
+            
+            // Auto-focus on first empty field
+            const fields = ['input[name="Sach.TenSach"]', 'input[name="Sach.TacGia.TenTacGia"]', 'input[name="Sach.TacGia.QuocGia"]'];
+            for (const fieldSelector of fields) {
+                const field = document.querySelector(fieldSelector);
+                if (field && !field.value.trim()) {
+                    field.focus();
+                    break;
+                }
+            }
+        } else {
+            // Show error message
+            document.getElementById('ocrErrorMessage').textContent = data.message || 'Không thể trích xuất thông tin từ ảnh';
+            document.getElementById('ocrError').style.display = 'block';
+        }
+    })
+    .catch(error => {
+        document.getElementById('ocrLoading').style.display = 'none';
+        this.disabled = false;
+        console.error('Error:', error);
+        document.getElementById('ocrErrorMessage').textContent = 'Có lỗi xảy ra khi xử lý OCR';
+        document.getElementById('ocrError').style.display = 'block';
+    });
+});
+
+function hideOcrAlert() {
+    document.getElementById('ocrSuccess').style.display = 'none';
+    document.getElementById('ocrError').style.display = 'none';
+}
+</script>

@@ -1,0 +1,75 @@
+﻿@using Microsoft.AspNetCore.Mvc.Localization
+@using QuanLyThuVien.Resources
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<SharedResource> SharedLocalizer
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@SharedLocalizer["Login_Title"] - QuanLyThuVien</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="~/css/Login.css" asp-append-version="true" />
+</head>
+<body>
+    <div class="login-container">
+        @if (TempData["success"] != null)
+        {
+            <div class="alert alert-success" role="alert">
+                @TempData["success"]
+            </div>
+        }
+        @if (TempData["error"] != null)
+        {
+            <div class="alert alert-danger" role="alert">
+                @TempData["error"]
+            </div>
+        }
+        <div class="login-header">
+            <h2>@SharedLocalizer["Login_Title"]</h2>
+            @await Html.PartialAsync("_CultureSwitcher")
+        </div>
+        <p class="signup-link">
+            @SharedLocalizer["Login_NoAccount"] <a href="@Url.Action("Register", "Login")">@SharedLocalizer["Login_SignUp"]</a>
+        </p>
+
+        <form asp-action="Login" method="post">
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label for="taikhoan">@SharedLocalizer["Login_Username"]</label>
+                <input type="text" class="form-control" id="taikhoan" name="taikhoan" placeholder="@SharedLocalizer["Login_UsernamePlaceholder"]" required>
+            </div>
+            <div class="form-group">
+                <label for="matkhau">@SharedLocalizer["Login_Password"]</label>
+                <div class="password-group">
+                    <input type="password" class="form-control" id="matkhau" name="matkhau" placeholder="@SharedLocalizer["Login_PasswordPlaceholder"]" required>
+                    <i class="fas fa-eye password-toggle"></i>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-login">@SharedLocalizer["Login_LoginButton"]</button>
+        </form>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const togglePassword = document.querySelector('#togglePassword');
+        const password = document.querySelector('#matkhau');
+
+        togglePassword.addEventListener('click', function (e) {
+            // toggle the type attribute
+            const type = password.getAttribute('type') === 'password' ? 'text' : 'password';
+            password.setAttribute('type', type);
+            // toggle the eye / eye slash icon
+            this.classList.toggle('bi-eye');
+            this.classList.toggle('bi-eye-slash');
+        });
+    </script>
+</body>
+</html>

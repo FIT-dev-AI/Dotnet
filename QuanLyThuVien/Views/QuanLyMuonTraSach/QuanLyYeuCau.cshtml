@@ -1,0 +1,437 @@
+@model IEnumerable<QuanLyThuVien.Models.YeuCauMuonSach>
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using QuanLyThuVien.Resources
+@using QuanLyThuVien.Models
+
+@inject IStringLocalizer<SharedResource> Localizer
+
+<style>
+    .table-cell-styled {
+        font-size: 0.95rem !important;
+        vertical-align: middle !important;
+    }
+    .status-text {
+        font-weight: 600 !important;
+    }
+</style>
+
+@{
+    ViewData["Title"] = Localizer["RequestManagement"];
+    var thongKeMuon = ViewBag.ThongKeMuon;
+    var thongKeTra = ViewBag.ThongKeTra;
+    var currentPage = ViewBag.CurrentPage;
+    var totalPages = ViewBag.TotalPages;
+    var trangThaiFilter = ViewBag.TrangThaiFilter ?? "ChoDuyet";
+    var loaiYeuCauFilter = ViewBag.LoaiYeuCauFilter ?? "All";
+    var totalCount = ViewBag.TotalCount;
+}
+
+<div class="pagetitle">
+    <h1>@Localizer["RequestManagement"]</h1>
+</div>
+
+<div class="container-fluid">
+    <!-- Filter Loại Yêu Cầu -->
+    <div class="d-flex justify-content-center mb-4">
+        <div class="btn-group" role="group">
+            <a class="btn @(loaiYeuCauFilter == "All" ? "btn-primary" : "btn-outline-primary")" href="@Url.Action("QuanLyYeuCau", new { loaiYeuCau = "All", trangThai = trangThaiFilter })">
+                <i class="bi bi-collection-fill me-2"></i><strong>@Localizer["AllRequests"]</strong>
+            </a>
+            <a class="btn @(loaiYeuCauFilter == "Muon" ? "btn-primary" : "btn-outline-primary")" href="@Url.Action("QuanLyYeuCau", new { loaiYeuCau = "Muon", trangThai = trangThaiFilter })">
+                <i class="bi bi-box-arrow-up-right me-2"></i><strong>@Localizer["RequestType_Borrow"]</strong>
+            </a>
+            <a class="btn @(loaiYeuCauFilter == "Tra" ? "btn-primary" : "btn-outline-primary")" href="@Url.Action("QuanLyYeuCau", new { loaiYeuCau = "Tra", trangThai = trangThaiFilter })">
+                <i class="bi bi-box-arrow-down-left me-2"></i><strong>@Localizer["RequestType_Return"]</strong>
+            </a>
+        </div>
+    </div>
+
+    <!-- Thống kê -->
+    <div class="row">
+        <!-- Thống kê Yêu cầu mượn -->
+        <div class="col-lg-6">
+            <h5 class="mb-3">@Localizer["BorrowRequestStats"]</h5>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <div class="card border-left-warning shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">@Localizer["RequestStatus_Pending"]</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">@thongKeMuon.ChoDuyet</div>
+                                </div><div class="col-auto"><i class="bi bi-hourglass-split fa-2x text-warning"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="card border-left-success shadow h-100 py-2">
+                         <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">@Localizer["RequestStatus_SlipCreated"]</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">@thongKeMuon.DaLapPhieu</div>
+                                </div><div class="col-auto"><i class="bi bi-check-circle fa-2x text-success"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Thống kê Yêu cầu trả -->
+        <div class="col-lg-6">
+            <h5 class="mb-3">@Localizer["ReturnRequestStats"]</h5>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <div class="card border-left-warning shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">@Localizer["RequestStatus_Pending"]</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">@thongKeTra.ChoDuyet</div>
+                                </div><div class="col-auto"><i class="bi bi-hourglass-split fa-2x text-warning"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                     <div class="card border-left-success shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">@Localizer["RequestStatus_Approved"]</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">@thongKeTra.DaChapThuan</div>
+                                </div><div class="col-auto"><i class="bi bi-check-circle fa-2x text-success"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bộ lọc trạng thái -->
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">@Localizer["FilterRequests"]</h6>
+        </div>
+        <div class="card-body">
+            <div class="btn-group flex-wrap" role="group">
+                <a href="@Url.Action("QuanLyYeuCau", new { loaiYeuCau = loaiYeuCauFilter, trangThai = "All" })" class="btn @(trangThaiFilter == "All" ? "btn-primary" : "btn-outline-primary")">@Localizer["All"]</a>
+                <a href="@Url.Action("QuanLyYeuCau", new { loaiYeuCau = loaiYeuCauFilter, trangThai = "ChoDuyet" })" class="btn @(trangThaiFilter == "ChoDuyet" ? "btn-warning" : "btn-outline-warning")">@Localizer["Filter_Pending"]</a>
+                <a href="@Url.Action("QuanLyYeuCau", new { loaiYeuCau = loaiYeuCauFilter, trangThai = "BiTuChoi" })" class="btn @(trangThaiFilter == "BiTuChoi" ? "btn-danger" : "btn-outline-danger")">@Localizer["Filter_Rejected"]</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách yêu cầu -->
+    <div class="card shadow">
+        <div class="card-header py-3 d-flex justify-content-between align-items-center">
+            <h6 class="m-0 font-weight-bold text-primary">@Localizer["RequestList"] <span class="badge badge-primary ms-2">@totalCount</span></h6>
+        </div>
+        <div class="card-body">
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>@Localizer["SlipId"]</th>
+                                <th>@Localizer["RequestType"]</th>
+                                <th>@Localizer["ReaderName"]</th>
+                                <th>@Localizer["BookTitle"]</th>
+                                <th>@Localizer["Quantity"]</th>
+                                <th>@Localizer["RelevantDate"]</th>
+                                <th>@Localizer["Status"]</th>
+                                <th>@Localizer["Actions"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                bool isTra = item.LoaiYeuCau == LoaiYeuCau.Tra;
+                                <tr>
+                                    <td class="table-cell-styled"><strong>#@item.ID_YeuCau</strong></td>
+                                    <td class="table-cell-styled">
+                                        @Localizer[isTra ? "RequestType_Return" : "RequestType_Borrow"]
+                                    </td>
+                                    <td>@item.DocGia?.TenDocGia</td>
+                                    <td>@item.Sach?.TenSach</td>
+                                    <td class="table-cell-styled text-center">@item.SoLuongMuon</td>
+                                    <td class="table-cell-styled">
+                                        <small>
+                                            @(isTra ? item.NgayTaoYeuCau.ToString("dd/MM/yyyy") : item.NgayMuonMongMuon.ToString("dd/MM/yyyy"))
+                                        </small>
+                                    </td>
+                                    <td class="table-cell-styled">
+                                        <span class="status-text text-@item.CssClass">@item.TenTrangThai</span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="@Url.Action("ChiTietYeuCau", new { id = item.ID_YeuCau })" class="btn btn-info btn-sm" title="@Localizer["Action_ViewDetail"]"><i class="bi bi-eye"></i></a>
+                                            @if (item.TrangThai == "ChoDuyet")
+                                            {
+                                                if (isTra)
+                                                {
+                                                    <button type="button" class="btn btn-success btn-sm"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#confirmPheDuyetTraModal"
+                                                            data-id="@item.ID_YeuCau"
+                                                            title="@Localizer["Action_Approve"]">
+                                                        <i class="bi bi-check-lg"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-danger btn-sm"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#confirmTuChoiTraModal"
+                                                            data-id="@item.ID_YeuCau"
+                                                            title="@Localizer["Action_Reject"]">
+                                                        <i class="bi bi-x-lg"></i>
+                                                    </button>
+                                                }
+                                                else
+                                                {
+                                                    <button type="button" class="btn btn-success btn-sm"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#confirmPheDuyetModal"
+                                                            data-id="@item.ID_YeuCau"
+                                                            title="@Localizer["Action_Approve"]">
+                                                        <i class="bi bi-check-lg"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-danger btn-sm"
+                                                            data-bs-toggle="modal"
+                                                            data-bs-target="#confirmTuChoiModal"
+                                                            data-id="@item.ID_YeuCau"
+                                                            title="@Localizer["Action_Reject"]">
+                                                        <i class="bi bi-x-lg"></i>
+                                                    </button>
+                                                }
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Phân trang -->
+                @if (totalPages > 1)
+                {
+                    <nav>
+                        <ul class="pagination justify-content-center">
+                            @for (int i = 1; i <= totalPages; i++)
+                            {
+                                <li class="page-item @(i == currentPage ? "active" : "")">
+                                    <a class="page-link" href="@Url.Action("QuanLyYeuCau", new { loaiYeuCau = loaiYeuCauFilter, trangThai = trangThaiFilter, page = i })">@i</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                }
+            }
+            else
+            {
+                <div class="text-center p-5">
+                    <i class="bi bi-inbox-fill" style="font-size: 4rem; color: #e0e0e0;"></i>
+                    <h5 class="mt-3">@Localizer["NoRequestsFound"]</h5>
+                    <p class="text-muted">@Localizer["NoRequestsMatchFilter"]</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Modal phê duyệt yêu cầu TRẢ -->
+<div class="modal fade" id="confirmPheDuyetTraModal" tabindex="-1" aria-labelledby="confirmPheDuyetTraModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form id="pheDuyetTraForm" method="post">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmPheDuyetTraModalLabel">@Localizer["ApproveReturnRequest_Title"]</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>@Localizer["ApproveReturnRequest_Confirm"]</p>
+                    <div class="form-group mt-3">
+                        <label for="ghiChuDuyetTra" class="form-label">@Localizer["ApproveNote_Label"]</label>
+                        <textarea class="form-control" id="ghiChuDuyetTra" name="ghiChu" rows="3" placeholder="@Localizer["ApproveNote_Placeholder"]"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@Localizer["Cancel"]</button>
+                    <button type="submit" class="btn btn-success" id="confirmPheDuyetTraBtn">@Localizer["Action_Approve"]</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal từ chối yêu cầu TRẢ -->
+<div class="modal fade" id="confirmTuChoiTraModal" tabindex="-1" aria-labelledby="confirmTuChoiTraModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form id="tuChoiTraForm" method="post">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmTuChoiTraModalLabel">@Localizer["RejectReturnRequest_Title"]</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="lyDoTuChoiTra" class="form-label">@Localizer["RejectReason_Label"]</label>
+                        <textarea class="form-control" id="lyDoTuChoiTra" name="lyDo" rows="3" placeholder="@Localizer["RejectReason_Placeholder"]" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@Localizer["Cancel"]</button>
+                    <button type="submit" class="btn btn-danger" id="confirmTuChoiTraBtn">@Localizer["Action_Reject"]</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal phê duyệt yêu cầu MƯỢN -->
+<div class="modal fade" id="confirmPheDuyetModal" tabindex="-1" aria-labelledby="confirmPheDuyetModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form id="pheDuyetForm" method="post">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmPheDuyetModalLabel">@Localizer["ApproveBorrowRequest_Title"]</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group mt-3">
+                        <label for="ghiChuDuyet" class="form-label">@Localizer["ApproveNote_Label"]</label>
+                        <textarea class="form-control" id="ghiChuDuyet" name="ghiChu" rows="3" placeholder="@Localizer["ApproveNote_Placeholder"]"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@Localizer["Cancel"]</button>
+                    <button type="submit" class="btn btn-primary" id="confirmPheDuyetBtn">@Localizer["Action_Approve"]</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal từ chối yêu cầu MƯỢN -->
+<div class="modal fade" id="confirmTuChoiModal" tabindex="-1" aria-labelledby="confirmTuChoiModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form id="tuChoiForm" method="post">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmTuChoiModalLabel">@Localizer["RejectBorrowRequest_Title"]</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="lyDoTuChoi" class="form-label">@Localizer["RejectReason_Label"]</label>
+                        <textarea class="form-control" id="lyDoTuChoi" name="lyDo" rows="3" placeholder="@Localizer["RejectReason_Placeholder"]" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@Localizer["Cancel"]</button>
+                    <button type="submit" class="btn btn-danger" id="confirmTuChoiBtn">@Localizer["Action_Reject"]</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            function setupModal(modalId, formId, submitButtonId, urlPath) {
+                const modalElement = document.getElementById(modalId);
+                if (!modalElement) return;
+
+                let currentId = null;
+                const submitButton = document.getElementById(submitButtonId);
+                const cancelButton = modalElement.querySelector('.btn-secondary');
+                let originalButtonText = '';
+
+                if(submitButton) {
+                    originalButtonText = submitButton.innerHTML;
+                }
+
+                modalElement.addEventListener('show.bs.modal', function (event) {
+                    const button = event.relatedTarget;
+                    currentId = button.getAttribute('data-id');
+                    // Reset button state when modal is shown
+                    submitButton.disabled = false;
+                    submitButton.innerHTML = originalButtonText;
+                    if(cancelButton) cancelButton.disabled = false;
+                });
+
+                if (submitButton) {
+                    submitButton.addEventListener('click', function(event) {
+                        event.preventDefault();
+
+                        // Show loading state
+                        submitButton.disabled = true;
+                        submitButton.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Đang xử lý...`;
+                        if(cancelButton) cancelButton.disabled = true;
+                        
+                        const form = document.getElementById(formId);
+                        const formData = new FormData(form);
+                        const url = `${urlPath}${currentId}`;
+
+                        fetch(url, {
+                            method: 'POST',
+                            body: new URLSearchParams(formData)
+                        })
+                        .then(response => response.json())
+                        .then(data => {
+                            var modalInstance = bootstrap.Modal.getInstance(modalElement);
+                            modalInstance.hide();
+
+                            if (data.success) {
+                                toastr.success(data.message);
+
+                                const rowId = 'yeu-cau-row-' + currentId;
+                                const rowToRemove = document.getElementById(rowId);
+
+                                if (rowToRemove) {
+                                    // Fade out the row for a smooth visual effect
+                                    rowToRemove.style.transition = 'opacity 0.5s ease-out';
+                                    rowToRemove.style.opacity = 0;
+                                    // Reload the page after the animation to update stats
+                                    setTimeout(() => location.reload(), 500); 
+                                } else {
+                                    // Fallback to reload if the row isn't found
+                                    setTimeout(() => location.reload(), 1000);
+                                }
+                            } else {
+                                toastr.error(data.message);
+                                // Also reset button on failure response from server
+                                submitButton.disabled = false;
+                                submitButton.innerHTML = originalButtonText;
+                                if(cancelButton) cancelButton.disabled = false;
+                            }
+                        })
+                        .catch(error => {
+                            toastr.error("Đã có lỗi xảy ra khi xử lý yêu cầu.");
+                            console.error('Error:', error);
+                             // Reset button on any other error
+                            submitButton.disabled = false;
+                            submitButton.innerHTML = originalButtonText;
+                            if(cancelButton) cancelButton.disabled = false;
+                        });
+                    });
+                }
+            }
+
+            // --- Thiết lập cho các modal ---
+            // Mượn sách
+            setupModal('confirmPheDuyetModal', 'pheDuyetForm', 'confirmPheDuyetBtn', '/QuanLyMuonTraSach/PheDuyetYeuCau/');
+            setupModal('confirmTuChoiModal', 'tuChoiForm', 'confirmTuChoiBtn', '/QuanLyMuonTraSach/TuChoiYeuCau/');
+            
+            // Trả sách
+            setupModal('confirmPheDuyetTraModal', 'pheDuyetTraForm', 'confirmPheDuyetTraBtn', '/QuanLyMuonTraSach/PheDuyetYeuCauTra/');
+            setupModal('confirmTuChoiTraModal', 'tuChoiTraForm', 'confirmTuChoiTraBtn', '/QuanLyMuonTraSach/TuChoiYeuCauTra/');
+        });
+    </script>
+}

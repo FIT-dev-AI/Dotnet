@@ -1,0 +1,146 @@
+﻿@model LinkedList<SachTra>
+@using QuanLyThuVien.Controllers
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using QuanLyThuVien.Resources
+
+@inject IStringLocalizer<SharedResource> Localizer
+
+@{
+    ViewData["Title"] = Localizer["ReturnedBooks"];
+    var currentUserRole = LoginController.layout?.VaiTro ?? "";
+    bool isAdmin = currentUserRole == "Admin";
+}
+
+<main>
+    <div>
+        <div class="d-flex justify-content-between align-items-center" style="margin: 12px 0;">
+            <div class="btn-group" role="group">
+                <a asp-controller="QuanLyMuonTraSach" asp-action="ViewSachMuon" class="btn btn-outline-primary @(Context.Request.Path == "/QuanLyMuonTraSach/ViewSachMuon" ? "active" : "")">
+                    @Localizer["LoanSlipsOnLoan"]
+                </a>
+                <a asp-controller="QuanLyMuonTraSach" asp-action="ViewSachTra" class="btn btn-outline-primary @(Context.Request.Path == "/QuanLyMuonTraSach/ViewSachTra" ? "active" : "")">
+                    @Localizer["LoanSlipsReturned"]
+                </a>
+            </div>
+            <a asp-controller="QuanLyMuonTraSach" asp-action="CreatePhieuMuon" class="btn btn-success">
+                <i class="bi bi-plus-circle"></i> @Localizer["CreateLoanSlip"]
+            </a>
+        </div>
+        <hr />
+
+        <!-- Hiển thị thông báo từ TempData -->
+        @if (TempData["success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                <strong>Thành công:</strong> @TempData["success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                <strong>Lỗi:</strong> @TempData["error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (Model != null && Model.Count > 0)
+        {
+            <div class="alert alert-success">
+                <strong>@string.Format(Localizer["FoundReturnedSlips"], Model.Count)</strong>
+                @if (!string.IsNullOrEmpty(currentUserRole))
+                {
+                    <span class="badge bg-secondary ms-2">@currentUserRole</span>
+                }
+                @if (isAdmin)
+                {
+                    <small class="d-block mt-1 text-muted">
+                        <i class="bi bi-shield-check"></i> Bạn có quyền chỉnh sửa lịch sử trả sách
+                    </small>
+                }
+                else
+                {
+                    <small class="d-block mt-1 text-muted">
+                        <i class="bi bi-eye"></i> Chế độ chỉ xem - Chỉ Admin mới có thể chỉnh sửa lịch sử
+                    </small>
+                }
+            </div>
+            
+        <table class="table table-hover">
+            <thead>
+                <tr class="table-primary">
+                    <th scope="col">@Localizer["SlipId"]</th>
+                    <th scope="col">@Localizer["BookId"]</th>
+                    <th scope="col">@Localizer["BookTitle"]</th>
+                    <th scope="col">@Localizer["LibraryCardId"]</th>
+                    <th scope="col">@Localizer["ReaderName"]</th>
+                    <th scope="col">@Localizer["BorrowQuantity"]</th>
+                    <th scope="col">@Localizer["ReturnDate"]</th>
+                    <th scope="col">@Localizer["LoanNotes"]</th>
+                    @if (isAdmin)
+                    {
+                        <th scope="col">@Localizer["Actions"]</th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <th scope="row">@item.Id_PhieuMuon</th>
+                        <td>@item.Id_Sach</td>
+                        <td>@item.TenSach</td>
+                        <td>@item.Id_MaThe</td>
+                        <td>@item.TenDocGia</td>
+                        <td>@item.SlMuon</td>
+                            <td>@item.NgayTra?.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@item.GhiChuTra</td>
+                            @if (isAdmin)
+                            {
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="#" class="btn btn-sm btn-outline-primary" title="@Localizer["Edit"]" onclick="alert('Chức năng chỉnh sửa lịch sử trả sách')">
+                                            <i class="bi bi-gear"></i>
+                                        </a>
+                                        <a href="#" class="btn btn-sm btn-outline-danger" title="@Localizer["Delete"]" onclick="confirmDeleteHistory(@item.Id_PhieuMuon)">
+                                            <i class="bi bi-trash3"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            }
+                    </tr>
+                }
+            </tbody>
+        </table>
+        }
+        else
+        {
+            <div class="alert alert-warning">
+                <h5><i class="bi bi-exclamation-triangle"></i> @Localizer["NoLoanData"]</h5>
+                <p>Hiện tại chưa có phiếu mượn nào được trả trong hệ thống.</p>
+                <hr>
+                <p class="mb-0">
+                    <a asp-controller="QuanLyMuonTraSach" asp-action="ViewSachMuon" class="btn btn-outline-info">
+                        <i class="bi bi-list-ul"></i> @Localizer["LoanSlipsOnLoan"]
+                    </a>
+                    <a asp-controller="QuanLyMuonTraSach" asp-action="CreatePhieuMuon" class="btn btn-success">
+                        <i class="bi bi-plus-circle"></i> @Localizer["CreateLoanSlip"]
+                    </a>
+                </p>
+            </div>
+        }
+    </div>
+</main>
+
+@if (isAdmin)
+{
+    <script>
+        function confirmDeleteHistory(phieuId) {
+            if (confirm('Bạn có chắc chắn muốn xóa lịch sử trả sách này?\n\n⚠️ Hành động này chỉ dành cho Admin và không thể hoàn tác!')) {
+                // TODO: Implement delete history functionality
+                alert('Chức năng xóa lịch sử sẽ được triển khai sau.');
+            }
+        }
+    </script>
+}

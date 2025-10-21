@@ -1,0 +1,277 @@
+﻿@model SachMuon
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using QuanLyThuVien.Resources
+
+@inject IStringLocalizer<SharedResource> Localizer
+
+@{
+    ViewData["Title"] = Localizer["CreateLoanSlip"];
+}
+
+<main>
+    <div class="row">
+        <!-- Form tạo phiếu mượn -->
+        <div class="col-md-4">
+            <!-- Hiển thị thông báo lỗi -->
+            @if (TempData["error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show">
+                    <strong>Lỗi:</strong> @TempData["error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show">
+                    <strong>Thành công:</strong> @TempData["success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            
+            <!-- Hiển thị validation summary -->
+            <div asp-validation-summary="All" class="text-danger"></div>
+            
+            <form method="post" asp-controller="QuanLyMuonTraSach" asp-action="Create" id="createForm">
+                <fieldset>
+                    <legend>@Localizer["CreateLoanSlip"]</legend>
+                    <div class="form-group">
+                        <label asp-for="MaTheThuVien" class="form-label mt-4">@Localizer["LibraryCardId"] <span class="text-danger">*</span></label>
+                        <input asp-for="MaTheThuVien" type="text" class="form-control" required placeholder="@Localizer["EnterLibraryCardId"]">
+                        <span asp-validation-for="MaTheThuVien" class="text-danger"></span>
+                        <small class="text-muted">💡 @Localizer["SeeLibraryCardList"]</small>
+                    </div>
+                    <div class="form-group">
+                        <label asp-for="MaSach" class="form-label mt-4">@Localizer["BookId"] <span class="text-danger">*</span></label>
+                        <input asp-for="MaSach" type="text" class="form-control" required placeholder="@Localizer["EnterBookId"]">
+                        <span asp-validation-for="MaSach" class="text-danger"></span>
+                        <small class="text-muted">💡 @Localizer["SeeAvailableBooks"]</small>
+            </div>
+            <div class="form-group d-flex align-items-end">
+                <div style="flex:auto; margin-right: 12px;">
+                            <label asp-for="NgayTaoPhieu" class="form-label mt-4">@Localizer["BorrowDate"] <span class="text-danger">*</span></label>
+                    <input asp-for="NgayTaoPhieu" type="date" class="form-control" required />
+                </div>
+                <div style="flex:auto;">
+                            <label asp-for="NgayHenTra" class="form-label mt-4">@Localizer["DueDate"] <span class="text-danger">*</span></label>
+                    <input asp-for="NgayHenTra" type="date" class="form-control" required />
+                </div>
+            </div>
+            <div class="form-group">
+                        <label asp-for="SoLuongMuon" class="form-label mt-4">@Localizer["BorrowQuantity"]</label>
+                        <input asp-for="SoLuongMuon" type="number" class="form-control" required placeholder="@Localizer["EnterBorrowQuantity"]" />
+                <span asp-validation-for="SoLuongMuon" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                        <label asp-for="GhiChuMuon" class="form-label mt-4">@Localizer["LoanNotes"]</label>
+                        <input asp-for="GhiChuMuon" type="text" class="form-control" placeholder="@Localizer["EnterLoanNotes"]" />
+            </div>
+        </fieldset>
+        
+                <div class="mt-3">
+                    <a asp-controller="QuanLyMuonTraSach" asp-action="ViewSachMuon" class="btn btn-outline-primary" style="margin-right: 4px">@Localizer["Back"]</a>
+                    <button type="submit" class="btn btn-success" id="submitBtn">
+                        <i class="bi bi-plus-circle"></i>&nbsp; @Localizer["Save"]
+            </button>
+                    <span id="loadingIndicator" style="display: none;" class="text-info ms-2">
+                        <i class="spinner-border spinner-border-sm" role="status"></i> @Localizer["ProcessingImage"]
+                    </span>
+                </div>
+    </form>
+        </div>
+
+        <!-- Bảng danh sách thẻ thư viện -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6><i class="bi bi-credit-card"></i> @Localizer["LibraryCardList"]</h6>
+                </div>
+                <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-sm table-hover">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th>@Localizer["CardId"]</th>
+                                <th>@Localizer["ReaderName"]</th>
+                                <th>@Localizer["State"]</th>
+                                <th>@Localizer["Action"]</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cardList">
+                            <!-- Dữ liệu thẻ sẽ được load bằng JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bảng danh sách sách có sẵn -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h6><i class="bi bi-book"></i> @Localizer["BookList"]</h6>
+                </div>
+                <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-sm table-hover">
+                        <thead class="table-light sticky-top">
+                            <tr>
+                                <th>@Localizer["BookId"]</th>
+                                <th>@Localizer["BookTitle"]</th>
+                                <th>@Localizer["AvailableQty"]</th>
+                                <th>@Localizer["Action"]</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bookList">
+                            <!-- Dữ liệu sách sẽ được load bằng JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
+
+<script>
+    // Load danh sách thẻ thư viện
+    document.addEventListener('DOMContentLoaded', function() {
+        // Load danh sách thẻ thư viện
+        fetch('/QuanLySach/GetLibraryCardsForBorrow')
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.getElementById('cardList');
+                tbody.innerHTML = '';
+                
+                data.forEach(card => {
+                    const row = document.createElement('tr');
+                    const isExpired = card.trangThai === 'Hết hạn';
+                    row.innerHTML = `
+                        <td><strong>${card.id}</strong></td>
+                        <td>${card.tenDocGia}</td>
+                        <td>
+                            <span class="badge ${isExpired ? 'bg-danger' : 'bg-success'}">
+                                ${isExpired ? '@Localizer["Expired"]' : '@Localizer["Valid"]'}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" 
+                                    onclick="selectCard(${card.id}, '${card.tenDocGia}')"
+                                    ${isExpired ? 'disabled' : ''}>
+                                @Localizer["Choose"]
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            })
+            .catch(error => {
+                console.error('Error loading cards:', error);
+                document.getElementById('cardList').innerHTML = 
+                    '<tr><td colspan="4" class="text-center text-danger">Không thể tải danh sách thẻ</td></tr>';
+            });
+
+        // Load danh sách sách
+        fetch('/QuanLySach/GetBooksForBorrow')
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.getElementById('bookList');
+                tbody.innerHTML = '';
+                
+                data.forEach(book => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><strong>${book.id}</strong></td>
+                        <td>${book.tenSach.length > 15 ? book.tenSach.substring(0, 15) + '...' : book.tenSach}</td>
+                        <td>
+                            <span class="badge ${book.soLuong > 0 ? 'bg-success' : 'bg-danger'}">
+                                ${book.soLuong}
+                            </span>
+                        </td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-primary" 
+                                    onclick="selectBook(${book.id}, '${book.tenSach}')"
+                                    ${book.soLuong <= 0 ? 'disabled' : ''}>
+                                @Localizer["Choose"]
+                            </button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            })
+            .catch(error => {
+                console.error('Error loading books:', error);
+                document.getElementById('bookList').innerHTML = 
+                    '<tr><td colspan="4" class="text-center text-danger">Không thể tải danh sách sách</td></tr>';
+            });
+    });
+
+    // Hàm chọn thẻ thư viện
+    function selectCard(cardId, readerName) {
+        const maTheInput = document.querySelector('input[name="MaTheThuVien"]') || 
+                          document.querySelector('#MaTheThuVien') ||
+                          document.querySelector('[asp-for="MaTheThuVien"]');
+        if (maTheInput) {
+            maTheInput.value = cardId;
+        }
+        
+        // Highlight selected row
+        document.querySelectorAll('#cardList tr').forEach(row => {
+            row.classList.remove('table-primary');
+        });
+        event.target.closest('tr').classList.add('table-primary');
+        
+        showToast(`Đã chọn thẻ: ${readerName} (ID: ${cardId})`);
+    }
+
+    // Hàm chọn sách
+    function selectBook(bookId, bookTitle) {
+        const maSachInput = document.querySelector('input[name="MaSach"]') || 
+                           document.querySelector('#MaSach') ||
+                           document.querySelector('[asp-for="MaSach"]');
+        if (maSachInput) {
+            maSachInput.value = bookId;
+        }
+        
+        // Highlight selected row
+        document.querySelectorAll('#bookList tr').forEach(row => {
+            row.classList.remove('table-primary');
+        });
+        event.target.closest('tr').classList.add('table-primary');
+        
+        showToast(`Đã chọn sách: ${bookTitle} (ID: ${bookId})`);
+    }
+
+    // Hàm hiển thị thông báo
+    function showToast(message) {
+        const toast = document.createElement('div');
+        toast.className = 'alert alert-success alert-dismissible fade show position-fixed';
+        toast.style.cssText = 'top: 20px; right: 20px; z-index: 1050; min-width: 300px;';
+        toast.innerHTML = `
+            <strong>${message}</strong>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            if (toast.parentNode) {
+                toast.parentNode.removeChild(toast);
+            }
+        }, 3000);
+    }
+
+    // Debug form submission và loading indicator
+    document.getElementById('createForm').addEventListener('submit', function(e) {
+        console.log('Form submission intercepted');
+        const formData = new FormData(this);
+        console.log('Form data:');
+        for (let [key, value] of formData.entries()) {
+            console.log(key + ': ' + value);
+        }
+        
+        // Show loading indicator
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('loadingIndicator').style.display = 'inline';
+    });
+</script>

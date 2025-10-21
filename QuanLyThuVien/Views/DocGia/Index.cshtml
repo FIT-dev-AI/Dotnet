@@ -1,0 +1,152 @@
+@model QuanLyThuVien.Models.DocGiaDashboardViewModel
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using QuanLyThuVien.Resources
+@inject IStringLocalizer<SharedResource> Localizer
+@{
+    ViewData["Title"] = Localizer["Reader_HomePage"];
+    Layout = "~/Views/Shared/_LayoutDocGia.cshtml";
+}
+<div class="pagetitle">
+    <h1>@Localizer["Reader_HomePage"]</h1>
+    <nav class="d-flex justify-content-end">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">@Localizer["Reader_Hello"], @Model.DocGia.TenDocGia!</li>
+        </ol>
+    </nav>
+</div>
+
+<div class="alert alert-primary alert-dismissible fade show" role="alert" style="background-color: #6a6afb; border-color: #6a6afb; color: white;">
+    <h4 class="alert-heading"><i class="bi bi-book-fill"></i> @Localizer["Reader_WelcomeHeader"]</h4>
+    <p>@Localizer["Reader_WelcomeMessage"]</p>
+    <hr>
+    <p class="mb-0">
+        <a asp-action="TraCuuSach" class="btn btn-light">
+            <i class="bi bi-search"></i> @Localizer["Reader_LookupNow"]
+        </a>
+    </p>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+
+
+<div class="row">
+
+    <!-- Sách đang mượn -->
+    <div class="col-md-6">
+        <div class="card info-card sales-card">
+            <div class="card-body">
+                <h5 class="card-title">@Localizer["Reader_BooksOnLoan"]</h5>
+                <div class="d-flex align-items-center">
+                    <div class="card-icon rounded-circle d-flex align-items-center justify-content-center" style="background-color: #eef1ff; color: #4154f1;">
+                        <i class="bi bi-book"></i>
+                    </div>
+                    <div class="ps-3">
+                        <h6>@Model.SachDangMuonCount</h6>
+                    </div>
+                </div>
+                <div class="mt-3 text-end">
+                    <a asp-action="LichSuMuon" class="btn btn-sm btn-outline-primary">@Localizer["Reader_ViewDetails"]</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sách quá hạn -->
+    <div class="col-md-6">
+        <div class="card info-card revenue-card">
+            <div class="card-body">
+                <h5 class="card-title">@Localizer["Reader_OverdueBooks"]</h5>
+                <div class="d-flex align-items-center">
+                    <div class="card-icon rounded-circle d-flex align-items-center justify-content-center" style="background-color: #fff1e8; color: #ff7f2a;">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+                    <div class="ps-3">
+                        <h6>@Model.SachQuaHanCount</h6>
+                    </div>
+                </div>
+                 <div class="mt-3 text-end">
+                    @if (Model.SachQuaHanCount == 0)
+                    {
+                        <span class="badge bg-success">@Localizer["Reader_Great"]</span>
+                    }
+                    else
+                    {
+                        <a asp-action="LichSuMuon" class="btn btn-sm btn-outline-danger">@Localizer["Reader_ViewDetails"]</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Thông tin độc giả -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-person-badge"></i> @Localizer["Reader_ReaderInfo"]</h5>
+                <dl class="row">
+                    <dt class="col-sm-4">@Localizer["Reader_ReaderName"]:</dt>
+                    <dd class="col-sm-8">@Model.DocGia.TenDocGia</dd>
+
+                    <dt class="col-sm-4">@Localizer["Reader_PhoneNumber"]:</dt>
+                    <dd class="col-sm-8">@Model.DocGia.SDT</dd>
+
+                    <dt class="col-sm-4">@Localizer["Reader_Email"]:</dt>
+                    <dd class="col-sm-8">@Model.DocGia.Email</dd>
+
+                    <dt class="col-sm-4">@Localizer["Reader_Address"]:</dt>
+                    <dd class="col-sm-8">@Model.DocGia.DiaChi</dd>
+                </dl>
+                <div class="text-end">
+                    <a asp-action="ThongTinCaNhan" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-pencil-square"></i> @Localizer["Reader_ViewDetails"]
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thẻ thư viện -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title"><i class="bi bi-credit-card-2-front"></i> @Localizer["Reader_LibraryCard"]</h5>
+                <dl class="row">
+                    <dt class="col-sm-4">@Localizer["Reader_CardNumber"]:</dt>
+                    <dd class="col-sm-8">#@Model.TheThuVien.ID_The.ToString("D6")</dd>
+
+                    <dt class="col-sm-4">@Localizer["Reader_StartDate"]:</dt>
+                    <dd class="col-sm-8">@Model.TheThuVien.NgayBD.ToShortDateString()</dd>
+
+                    <dt class="col-sm-4">@Localizer["Reader_EndDate"]:</dt>
+                    <dd class="col-sm-8">@Model.TheThuVien.NgayHetHan.ToShortDateString()</dd>
+                </dl>
+                @if (Model.TheThuVien.NgayHetHan < DateTime.Now.AddDays(30) && Model.TheThuVien.NgayHetHan > DateTime.Now)
+                {
+                    <div class="alert alert-warning d-flex align-items-center" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <div>
+                           @Localizer["Reader_CardExpiringWarning"]
+                        </div>
+                    </div>
+                }
+                <div class="text-end">
+                    <a href="#" class="btn btn-sm btn-warning">
+                        <i class="bi bi-arrow-repeat"></i> @Localizer["Reader_CardExpiringWarning"]
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-shadow {
+        transition: all 0.3s ease;
+    }
+    .hover-shadow:hover {
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075) !important;
+        transform: translateY(-2px);
+    }
+</style> 

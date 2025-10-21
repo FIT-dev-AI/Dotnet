@@ -1,0 +1,284 @@
+@model QuanLyThuVien.Models.ThongBao
+@{
+    ViewData["Title"] = "Chi tiết thông báo";
+    Layout = "~/Views/Shared/_LayoutDocGia.cshtml";
+}
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <span class="notification-icon me-2">
+                            @switch (Model.LoaiThongBao)
+                            {
+                                case "SapHetHan":
+                                    <i class="fas fa-clock text-warning"></i>
+                                    break;
+                                case "QuaHan":
+                                    <i class="fas fa-exclamation-triangle text-danger"></i>
+                                    break;
+                                case "ThongTin":
+                                    <i class="fas fa-info-circle text-info"></i>
+                                    break;
+                                case "CanhBao":
+                                    <i class="fas fa-exclamation-circle text-danger"></i>
+                                    break;
+                                default:
+                                    <i class="fas fa-bell text-primary"></i>
+                                    break;
+                            }
+                        </span>
+                        @Model.TieuDe
+                    </h4>
+                    <span class="badge @(GetMucDoBadgeClass(Model.MucDo))">
+                        @Model.MucDo
+                    </span>
+                </div>
+                
+                <div class="card-body">
+                    <div class="notification-meta mb-4">
+                        <div class="row">
+                            <div class="col-sm-6">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar"></i> 
+                                    Ngày tạo: @Model.NgayTao.ToString("dd/MM/yyyy HH:mm")
+                                </small>
+                            </div>
+                            <div class="col-sm-6 text-end">
+                                <small class="text-muted">
+                                    <i class="fas fa-tag"></i> 
+                                    Loại: @GetLoaiThongBaoText(Model.LoaiThongBao)
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="notification-content">
+                        <div class="alert alert-light border-start border-4 @(GetAlertClass(Model.LoaiThongBao))">
+                            <p class="mb-0" style="white-space: pre-line;">@Model.NoiDung</p>
+                        </div>
+                    </div>
+                    
+                    @if (Model.PhieuMuon != null)
+                    {
+                        <div class="related-info mt-4">
+                            <h6 class="fw-bold">Thông tin liên quan:</h6>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        <i class="fas fa-file-alt"></i> Phiếu mượn #@Model.PhieuMuon.ID_PhieuMuon
+                                    </h6>
+                                    <div class="row">
+                                        <div class="col-sm-6">
+                                            <p class="mb-1">
+                                                <strong>Ngày tạo:</strong> @Model.PhieuMuon.NgayTaoPhieu.ToString("dd/MM/yyyy")
+                                            </p>
+                                            <p class="mb-1">
+                                                <strong>Ngày hẹn trả:</strong> 
+                                                <span class="@(Model.PhieuMuon.NgayHenTra < DateTime.Now ? "text-danger" : "")">
+                                                    @Model.PhieuMuon.NgayHenTra.ToString("dd/MM/yyyy")
+                                                </span>
+                                            </p>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            @if (Model.PhieuMuon.NgayHenTra < DateTime.Now)
+                                            {
+                                                var soNgayQuaHan = (DateTime.Now - Model.PhieuMuon.NgayHenTra).Days;
+                                                <p class="mb-1">
+                                                    <span class="badge badge-danger">
+                                                        Quá hạn @soNgayQuaHan ngày
+                                                    </span>
+                                                </p>
+                                            }
+                                            else
+                                            {
+                                                var soNgayConLai = (Model.PhieuMuon.NgayHenTra - DateTime.Now).Days;
+                                                <p class="mb-1">
+                                                    <span class="badge badge-info">
+                                                        Còn @soNgayConLai ngày
+                                                    </span>
+                                                </p>
+                                            }
+                                        </div>
+                                    </div>
+                                    
+                                    @if (Model.PhieuMuon.CTPhieuMuon != null && Model.PhieuMuon.CTPhieuMuon.Any())
+                                    {
+                                        <hr>
+                                        <h6 class="fw-bold">Sách đang mượn:</h6>
+                                        <div class="table-responsive">
+                                            <table class="table table-sm table-striped">
+                                                <thead>
+                                                    <tr>
+                                                        <th>Tên sách</th>
+                                                        <th>Số lượng</th>
+                                                        <th>Trạng thái</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach (var ct in Model.PhieuMuon.CTPhieuMuon)
+                                                    {
+                                                        <tr>
+                                                            <td>@ct.Sach?.TenSach</td>
+                                                            <td>@ct.SoLuongMuon</td>
+                                                            <td>
+                                                                @if (ct.TrangThai == "DangMuon")
+                                                                {
+                                                                    <span class="badge badge-warning">Đang mượn</span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <span class="badge badge-success">Đã trả</span>
+                                                                }
+                                                            </td>
+                                                        </tr>
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    
+                    @if (Model.Sach != null)
+                    {
+                        <div class="related-info mt-4">
+                            <h6 class="fw-bold">Sách liên quan:</h6>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-sm-2">
+                                            @if (!string.IsNullOrEmpty(Model.Sach.UrlImg))
+                                            {
+                                                <img src="~/Images/Books/@Model.Sach.UrlImg" alt="@Model.Sach.TenSach" 
+                                                     class="img-fluid rounded" style="max-height: 100px;">
+                                            }
+                                            else
+                                            {
+                                                <div class="bg-secondary text-white text-center rounded p-3">
+                                                    <i class="fas fa-book fa-2x"></i>
+                                                </div>
+                                            }
+                                        </div>
+                                        <div class="col-sm-10">
+                                            <h6 class="card-title">@Model.Sach.TenSach</h6>
+                                            <p class="card-text">
+                                                <strong>Tác giả:</strong> @Model.Sach.TacGia?.TenTacGia<br>
+                                                <strong>Thể loại:</strong> @Model.Sach.TheLoai?.TenTheLoai<br>
+                                                <strong>Số lượng còn lại:</strong> @Model.Sach.SoLuong
+                                            </p>
+                                            <a href="@Url.Action("ChiTietSach", "DocGia", new { id = Model.Sach.ID_Sach })" 
+                                               class="btn btn-primary btn-sm">
+                                                <i class="fas fa-eye"></i> Xem chi tiết sách
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                
+                <div class="card-footer">
+                    <div class="d-flex justify-content-between">
+                        <a href="@Url.Action("Index")" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Quay lại
+                        </a>
+                        
+                        <div>
+                            @if (!Model.DaDoc)
+                            {
+                                <button type="button" class="btn btn-success mark-read-btn" data-id="@Model.ID_ThongBao">
+                                    <i class="fas fa-check"></i> Đánh dấu đã đọc
+                                </button>
+                            }
+                            
+                            <form method="post" action="@Url.Action("Delete")" class="d-inline">
+                                <input type="hidden" name="id" value="@Model.ID_ThongBao" />
+                                <button type="submit" class="btn btn-danger" 
+                                        onclick="return confirm('Bạn có chắc muốn xóa thông báo này?')">
+                                    <i class="fas fa-trash"></i> Xóa
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetMucDoBadgeClass(string mucDo)
+    {
+        return mucDo switch
+        {
+            "Khan Cap" => "badge-danger",
+            "Quan Trong" => "badge-warning",
+            "Thong" => "badge-info",
+            _ => "badge-secondary"
+        };
+    }
+    
+    string GetLoaiThongBaoText(string loaiThongBao)
+    {
+        return loaiThongBao switch
+        {
+            "SapHetHan" => "Sắp hết hạn",
+            "QuaHan" => "Quá hạn",
+            "ThongTin" => "Thông tin",
+            "CanhBao" => "Cảnh báo",
+            "GiaHan" => "Gia hạn",
+            _ => "Khác"
+        };
+    }
+    
+    string GetAlertClass(string loaiThongBao)
+    {
+        return loaiThongBao switch
+        {
+            "SapHetHan" => "border-warning",
+            "QuaHan" => "border-danger",
+            "CanhBao" => "border-danger",
+            "ThongTin" => "border-info",
+            _ => "border-primary"
+        };
+    }
+}
+
+<style>
+    .notification-icon {
+        font-size: 1.2em;
+    }
+    
+    .notification-meta {
+        border-bottom: 1px solid #dee2e6;
+        padding-bottom: 1rem;
+    }
+    
+    .related-info .card {
+        border: none;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+</style>
+
+<script>
+    $(document).ready(function() {
+        $('.mark-read-btn').click(function() {
+            var thongBaoId = $(this).data('id');
+            var $btn = $(this);
+            
+            $.post('@Url.Action("MarkAsRead")', { id: thongBaoId }, function(response) {
+                if (response.success) {
+                    $btn.remove();
+                    $('<span class="badge badge-success"><i class="fas fa-check"></i> Đã đọc</span>')
+                        .insertBefore($('.btn-danger'));
+                }
+            });
+        });
+    });
+</script> 

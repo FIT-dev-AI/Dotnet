@@ -1,0 +1,196 @@
+﻿@model LinkedList<QuanLyThuVien.Models.InfoBook>
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using QuanLyThuVien.Resources
+@inject IStringLocalizer<SharedResource> Localizer
+
+@{
+    ViewData["Title"] = Localizer["BookManagement"];
+    var sachSapHet = Model.Count(x => x.Sach.IsLowStock && !x.Sach.IsOutOfStock);
+    var sachHetHang = Model.Count(x => x.Sach.IsOutOfStock);
+}
+
+<div class="card">
+    <div class="card-header">
+        <h3>@Localizer["BookList"]</h3>
+    </div>
+    <div class="card-body">
+        @if (sachHetHang > 0 || sachSapHet > 0)
+        {
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <h6 class="alert-heading"><i class="bi bi-exclamation-triangle-fill"></i> @Localizer["StockWarning"]</h6>
+                @if (sachHetHang > 0)
+                {
+                    <p class="mb-1" style="font-size: 1.05rem; color: #383d41;">
+                        <strong class="text-danger">@string.Format(Localizer["StockWarningDetailBooks"], sachHetHang)</strong> - @Localizer["Need to restock immediately!"]
+                    </p>
+                }
+                @if (sachSapHet > 0)
+                {
+                    <p class="mb-1" style="font-size: 1.05rem; color: #383d41;">
+                        <strong style="color: #d35400; font-weight: bold;">@string.Format(Localizer["StockWarningDetailLow"], sachSapHet)</strong> (≤ @QuanLyThuVien.Models.CauHinhKhoSach.NgươngSoLuongThap @Localizer["books"]) - @Localizer["Prepare to restock."]</p>
+                }
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="d-flex justify-content-between mb-3">
+            <a asp-controller="QuanLySach" asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i>&nbsp; @Localizer["CreateNew"]
+            </a>
+            <form method="post" class="d-flex" asp-controller="QuanLySach" asp-action="SearchSach">
+                <input class="form-control me-2" type="search" required name="searchInput" placeholder="@Localizer["Search"]">
+                <button class="btn btn-outline-success" type="submit">@Localizer["Search"]</button>
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Id</th>
+                        <th>@Localizer["Image"]</th>
+                        <th>@Localizer["BookTitle"]</th>
+                        <th>@Localizer["Author"]</th>
+                        <th>@Localizer["Category"]</th>
+                        <th>@Localizer["Quantity"]</th>
+                        <th>@Localizer["Status"]</th>
+                        <th>QR Code</th>
+                        <th>@Localizer["Country"]</th>
+                        <th>@Localizer["Actions"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr class="@(item.Sach.IsOutOfStock ? "table-danger" : item.Sach.IsLowStock ? "table-warning" : "")">
+                            <td>@item.Sach.ID_Sach</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.Sach.UrlImg))
+                                {
+                                    <img src="@item.Sach.UrlImg" alt="@item.Sach.TenSach" style="width: 40px; height: 50px; object-fit: cover;" class="rounded">
+                                }
+                                else
+                                {
+                                    <div style="width: 40px; height: 50px; background-color: #f8f9fa;" class="rounded d-flex align-items-center justify-content-center">
+                                        <i class="bi bi-image text-muted"></i>
+                                    </div>
+                                }
+                            </td>
+                            <td>@item.Sach.TenSach</td>
+                            <td>@item.TacGia.TenTacGia</td>
+                            <td>@item.TheLoai.TenTheLoai</td>
+                            <td>
+                                <span class="@item.Sach.CssClassTonKho fw-bold">
+                                    @if (item.Sach.IsOutOfStock)
+                                    {
+                                        <i class="bi bi-x-circle-fill"></i>
+                                    }
+                                    else if (item.Sach.IsLowStock)
+                                    {
+                                        <i class="bi bi-exclamation-triangle-fill"></i>
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-check-circle-fill"></i>
+                                    }
+                                    @item.Sach.SoLuong
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge @(item.Sach.IsOutOfStock ? "bg-danger" : item.Sach.IsLowStock ? "bg-warning text-dark" : "bg-success")">
+                                    @Localizer[item.Sach.TrangThaiTonKho]
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    @if (item.Sach.HasQrCode)
+                                    {
+                                        <a asp-controller="QuanLySach" asp-action="XemQrCode" asp-route-id="@item.Sach.ID_Sach"
+                                           class="btn btn-outline-success btn-sm" title="@Localizer["View QR Code"]">
+                                            <i class="bi bi-qr-code"></i>
+                                        </a>
+                                        <a asp-controller="QuanLySach" asp-action="DownloadQrCode" asp-route-id="@item.Sach.ID_Sach"
+                                           class="btn btn-outline-info btn-sm" title="@Localizer["Download QR"]">
+                                            <i class="bi bi-download"></i>
+                                        </a>
+                                    }
+                                    <button type="button" class="btn btn-outline-primary btn-sm"
+                                            onclick="taoQrCode(@item.Sach.ID_Sach)" title="@Localizer["Generate/Refresh QR Code"]">
+                                        <i class="bi bi-arrow-clockwise"></i>
+                                    </button>
+                                </div>
+                            </td>
+                            <td>@item.TacGia.QuocGia</td>
+                            <td>
+                                <div class="btn-group">
+                                    <a asp-controller="QuanLySach" asp-action="ViewEdit" asp-route-id="@item.Sach.ID_Sach" class="btn btn-warning btn-sm" title="@Localizer["Edit"]">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a asp-controller="QuanLySach" asp-action="Delete" asp-route-id="@item.Sach.ID_Sach" class="btn btn-danger btn-sm" title="@Localizer["Delete"]">
+                                        <i class="bi bi-trash3"></i>
+                                    </a>
+                                    <a asp-controller="QuanLySach" asp-action="Details" asp-route-id="@item.Sach.ID_Sach" class="btn btn-info btn-sm" title="@Localizer["Details"]">
+                                        <i class="bi bi-info-circle"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center p-4">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mb-0">@Localizer["CreatingQrCode"]</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function taoQrCode(sachId) {
+        // Show loading modal
+        const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+        loadingModal.show();
+        
+        try {
+            const response = await fetch('/QuanLySach/TaoQrCode', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: `id=${sachId}`
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                // Show success message
+                toastr.success('@Localizer["QR Code created successfully!"]');
+                
+                // Reload page to update QR buttons
+                setTimeout(() => {
+                    window.location.reload();
+                }, 1000);
+            } else {
+                toastr.error(result.message || '@Localizer["Error creating QR Code!"]');
+            }
+        } catch (error) {
+            toastr.error('@Localizer["Error creating QR Code!"]');
+        } finally {
+            loadingModal.hide();
+        }
+    }
+</script>

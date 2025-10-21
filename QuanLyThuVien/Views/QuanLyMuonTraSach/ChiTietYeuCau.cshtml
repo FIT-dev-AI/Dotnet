@@ -1,0 +1,400 @@
+@model QuanLyThuVien.Models.YeuCauMuonSach
+
+@{
+    ViewData["Title"] = "Chi Tiết Yêu Cầu Mượn Sách";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="text-primary">
+                    <i class="bi bi-file-earmark-text me-2"></i>
+                    Chi Tiết Yêu Cầu #@Model.ID_YeuCau
+                </h2>
+                <div>
+                    <a href="@Url.Action("QuanLyYeuCau")" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Quay lại
+                    </a>
+                </div>
+            </div>
+
+            <div class="row">
+                <!-- Thông tin yêu cầu -->
+                <div class="col-lg-8">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Thông Tin Yêu Cầu</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted">Mã yêu cầu:</label>
+                                        <div class="fw-bold text-primary">#@Model.ID_YeuCau</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted">Ngày tạo yêu cầu:</label>
+                                        <div class="fw-bold">@Model.NgayTaoYeuCau.ToString("dd/MM/yyyy HH:mm:ss")</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted">Ngày mong muốn mượn:</label>
+                                        <div class="fw-bold">@Model.NgayMuonMongMuon.ToString("dd/MM/yyyy")</div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted">Ngày dự kiến trả:</label>
+                                        <div class="fw-bold">@Model.NgayTraDuKien.ToString("dd/MM/yyyy")</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted">Số lượng mượn:</label>
+                                        <div class="fw-bold">
+                                            <span class="badge badge-info badge-lg">@Model.SoLuongMuon cuốn</span>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted">Trạng thái:</label>
+                                        <div>
+                                            @switch (Model.TrangThai)
+                                            {
+                                                case "ChoDuyet":
+                                                    <span class="badge badge-warning badge-lg">Chờ Duyệt</span>
+                                                    break;
+                                                case "DaChapThuan":
+                                                    <span class="badge badge-info badge-lg">Đã Chấp Thuận</span>
+                                                    break;
+                                                case "BiTuChoi":
+                                                    <span class="badge badge-danger badge-lg">Bị Từ Chối</span>
+                                                    break;
+                                                case "DaHuy":
+                                                    <span class="badge badge-secondary badge-lg">Đã Hủy</span>
+                                                    break;
+                                                case "DaLapPhieu":
+                                                    <span class="badge badge-success badge-lg">Đã Lập Phiếu</span>
+                                                    break;
+                                                case "QuaHan":
+                                                    <span class="badge badge-dark badge-lg">Quá Hạn</span>
+                                                    break;
+                                            }
+                                        </div>
+                                    </div>
+                                    @if (Model.NgayXuLy.HasValue)
+                                    {
+                                        <div class="mb-3">
+                                            <label class="form-label text-muted">Ngày xử lý:</label>
+                                            <div class="fw-bold">@Model.NgayXuLy.Value.ToString("dd/MM/yyyy HH:mm:ss")</div>
+                                        </div>
+                                    }
+                                    @if (Model.ID_PhieuMuon.HasValue)
+                                    {
+                                        <div class="mb-3">
+                                            <label class="form-label text-muted">Mã phiếu mượn:</label>
+                                            <div class="fw-bold">
+                                                <a href="@Url.Action("ViewSachMuon", new { id = Model.ID_PhieuMuon })" class="text-decoration-none">
+                                                    #@Model.ID_PhieuMuon <i class="bi bi-external-link"></i>
+                                                </a>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(Model.LyDoMuon))
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label text-muted">Lý do mượn:</label>
+                                    <div class="border rounded p-3 bg-light">
+                                        @Model.LyDoMuon
+                                    </div>
+                                </div>
+                            }
+
+                            @if (!string.IsNullOrEmpty(Model.GhiChuDuyet))
+                            {
+                                <div class="mb-3">
+                                    <label class="form-label text-muted">Ghi chú duyệt:</label>
+                                    <div class="border rounded p-3 bg-light">
+                                        @Model.GhiChuDuyet
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Thông tin sách -->
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Thông Tin Sách</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3">
+                                    @if (!string.IsNullOrEmpty(Model.Sach?.UrlImg))
+                                    {
+                                        <img src="@Model.Sach.UrlImg" alt="@Model.Sach.TenSach" class="img-fluid rounded shadow-sm">
+                                    }
+                                    else
+                                    {
+                                        <div class="bg-light d-flex align-items-center justify-content-center rounded" style="height: 200px;">
+                                            <i class="bi bi-book text-muted" style="font-size: 3rem;"></i>
+                                        </div>
+                                    }
+                                </div>
+                                <div class="col-md-9">
+                                    <h5 class="text-primary mb-3">@Model.Sach?.TenSach</h5>
+                                    
+                                    <div class="row">
+                                        <div class="col-sm-6">
+                                            <div class="mb-2">
+                                                <strong>Mã sách:</strong> #@Model.Sach?.ID_Sach
+                                            </div>
+                                            <div class="mb-2">
+                                                <strong>Tác giả:</strong> @Model.Sach?.TacGia?.TenTacGia
+                                            </div>
+                                            <div class="mb-2">
+                                                <strong>Thể loại:</strong> @Model.Sach?.TheLoai?.TenTheLoai
+                                            </div>
+                                        </div>
+                                        <div class="col-sm-6">
+                                            <div class="mb-2">
+                                                <strong>Giá tiền:</strong> @Model.Sach?.GiaTien.ToString("N0") VNĐ
+                                            </div>
+                                            <div class="mb-2">
+                                                <strong>Số lượng trong kho:</strong> 
+                                                <span class="@(Model.Sach?.SoLuong >= Model.SoLuongMuon ? "text-success" : "text-danger") fw-bold">
+                                                    @Model.Sach?.SoLuong cuốn
+                                                </span>
+                                            </div>
+                                            <div class="mb-2">
+                                                <strong>Ngày nhập:</strong> @Model.Sach?.NgayNhap.ToString("dd/MM/yyyy")
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    @if (Model.Sach?.SoLuong < Model.SoLuongMuon)
+                                    {
+                                        <div class="alert alert-warning mt-3" role="alert">
+                                            <i class="bi bi-exclamation-triangle me-2"></i>
+                                            <strong>Cảnh báo:</strong> Số lượng sách trong kho không đủ để phê duyệt yêu cầu này!
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thông tin độc giả -->
+                <div class="col-lg-4">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Thông Tin Độc Giả</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="text-center mb-3">
+                                <img src="/Images/avatar/docgia.png" alt="Avatar độc giả" class="rounded-circle" width="60" height="60">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Tên độc giả:</label>
+                                <div class="fw-bold">@Model.DocGia?.TenDocGia</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Mã độc giả:</label>
+                                <div class="fw-bold">#@Model.DocGia?.ID_DocGia</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Email:</label>
+                                <div>@Model.DocGia?.Email</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Số điện thoại:</label>
+                                <div>@Model.DocGia?.SDT</div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label text-muted">Địa chỉ:</label>
+                                <div>@Model.DocGia?.DiaChi</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Nút thao tác -->
+                    @if (Model.TrangThai == "ChoDuyet")
+                    {
+                        <div class="card shadow">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Thao Tác</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-grid gap-2">
+                                    <button type="button" class="btn btn-success btn-lg" onclick="pheDuyetYeuCau(@Model.ID_YeuCau)">
+                                        <i class="bi bi-check-lg me-2"></i>Phê Duyệt Yêu Cầu
+                                    </button>
+                                    <button type="button" class="btn btn-danger btn-lg" onclick="tuChoiYeuCau(@Model.ID_YeuCau)">
+                                        <i class="bi bi-x-lg me-2"></i>Từ Chối Yêu Cầu
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else if (Model.TrangThai == "DaLapPhieu" && Model.ID_PhieuMuon.HasValue)
+                    {
+                        <div class="card shadow">
+                            <div class="card-header py-3">
+                                <h6 class="m-0 font-weight-bold text-primary">Phiếu Mượn</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="d-grid">
+                                    <a href="@Url.Action("ViewSachMuon", new { id = Model.ID_PhieuMuon })" class="btn btn-primary btn-lg">
+                                        <i class="bi bi-file-earmark-text me-2"></i>Xem Phiếu Mượn #@Model.ID_PhieuMuon
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal phê duyệt -->
+<div class="modal fade" id="pheDuyetModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Phê Duyệt Yêu Cầu #@Model.ID_YeuCau</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Hệ thống sẽ tự động tạo phiếu mượn sau khi phê duyệt thành công.
+                </div>
+                <div class="mb-3">
+                    <label for="ghiChuDuyet" class="form-label">Ghi chú phê duyệt (tùy chọn)</label>
+                    <textarea class="form-control" id="ghiChuDuyet" rows="3" placeholder="Nhập ghi chú..."></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-success" onclick="xacNhanPheDuyet()">
+                    <i class="bi bi-check-lg me-1"></i>Phê Duyệt
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal từ chối -->
+<div class="modal fade" id="tuChoiModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Từ Chối Yêu Cầu #@Model.ID_YeuCau</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="lyDoTuChoi" class="form-label">Lý do từ chối <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="lyDoTuChoi" rows="3" placeholder="Nhập lý do từ chối..." required></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-danger" onclick="xacNhanTuChoi()">
+                    <i class="bi bi-x-lg me-1"></i>Từ Chối
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="//cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script>
+        function pheDuyetYeuCau(yeuCauId) {
+            document.getElementById('ghiChuDuyet').value = '';
+            new bootstrap.Modal(document.getElementById('pheDuyetModal')).show();
+        }
+
+        function tuChoiYeuCau(yeuCauId) {
+            document.getElementById('lyDoTuChoi').value = '';
+            new bootstrap.Modal(document.getElementById('tuChoiModal')).show();
+        }
+
+        function xacNhanPheDuyet() {
+            const ghiChu = document.getElementById('ghiChuDuyet').value;
+            
+            fetch('@Url.Action("PheDuyetYeuCau")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: new URLSearchParams({
+                    id: @Model.ID_YeuCau,
+                    ghiChuDuyet: ghiChu
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    toastr.success(data.message);
+                    bootstrap.Modal.getInstance(document.getElementById('pheDuyetModal')).hide();
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    toastr.error(data.message);
+                }
+            })
+            .catch(error => {
+                toastr.error('Có lỗi xảy ra khi phê duyệt yêu cầu!');
+                console.error('Error:', error);
+            });
+        }
+
+        function xacNhanTuChoi() {
+            const lyDo = document.getElementById('lyDoTuChoi').value.trim();
+            
+            if (!lyDo) {
+                toastr.warning('Vui lòng nhập lý do từ chối!');
+                return;
+            }
+            
+            fetch('@Url.Action("TuChoiYeuCau")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value || ''
+                },
+                body: new URLSearchParams({
+                    id: @Model.ID_YeuCau,
+                    lyDoTuChoi: lyDo
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    toastr.success(data.message);
+                    bootstrap.Modal.getInstance(document.getElementById('tuChoiModal')).hide();
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    toastr.error(data.message);
+                }
+            })
+            .catch(error => {
+                toastr.error('Có lỗi xảy ra khi từ chối yêu cầu!');
+                console.error('Error:', error);
+            });
+        }
+
+        // Toastr configuration
+        toastr.options = {
+            "closeButton": true,
+            "progressBar": true,
+            "positionClass": "toast-top-right",
+            "timeOut": "3000"
+        };
+    </script>
+} 

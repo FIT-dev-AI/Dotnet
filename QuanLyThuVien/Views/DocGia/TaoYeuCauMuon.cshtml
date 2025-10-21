@@ -1,0 +1,224 @@
+@model QuanLyThuVien.Models.YeuCauMuonSach
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+@using QuanLyThuVien.Resources
+@inject IStringLocalizer<SharedResource> Localizer
+@{
+    ViewData["Title"] = Localizer["CreateRequest_Title"];
+    Layout = "~/Views/Shared/_LayoutDocGia.cshtml";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- Header -->
+            <div class="d-flex align-items-center mb-4">
+                <a href="@Url.Action("YeuCauMuonSach", "DocGia")" class="btn btn-outline-secondary me-3" title="@Localizer["CreateRequest_BackButton"]">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+                <div>
+                    <h2 class="mb-1">
+                        <i class="bi bi-file-plus text-primary me-2"></i>
+                        @Localizer["CreateRequest_Title"]
+                    </h2>
+                    <p class="text-muted mb-0">@Localizer["CreateRequest_Subtitle"]</p>
+                </div>
+            </div>
+
+            <!-- Form -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <form asp-controller="DocGia" asp-action="TaoYeuCauMuon" method="post" id="borrowRequestForm">
+                        
+                        <!-- Chọn sách -->
+                        <div class="mb-4">
+                            <label asp-for="ID_Sach" class="form-label fw-bold">
+                                <i class="bi bi-book me-2"></i>@Localizer["CreateRequest_SelectBook"]
+                            </label>
+                            
+                            @if (ViewBag.SachDaChon != null)
+                            {
+                                var sachDaChon = ViewBag.SachDaChon as QuanLyThuVien.Models.Sach;
+                                <div class="card border-primary">
+                                    <div class="card-body">
+                                        <div class="row align-items-center">
+                                            <div class="col-md-2">
+                                                @if (!string.IsNullOrEmpty(sachDaChon.UrlImg))
+                                                {
+                                                    <img src="@sachDaChon.UrlImg" alt="@sachDaChon.TenSach" 
+                                                         class="img-fluid rounded" style="height: 80px; object-fit: cover;">
+                                                }
+                                                else
+                                                {
+                                                    <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                                                         style="height: 80px; width: 60px;">
+                                                        <i class="bi bi-book text-muted"></i>
+                                                    </div>
+                                                }
+                                            </div>
+                                            <div class="col-md-8">
+                                                <h6 class="fw-bold mb-1">@sachDaChon.TenSach</h6>
+                                                <p class="text-muted small mb-1">
+                                                    <i class="bi bi-person me-1"></i>@sachDaChon.TacGia.TenTacGia
+                                                </p>
+                                                <p class="text-muted small mb-0">
+                                                    <i class="bi bi-tags me-1"></i>@sachDaChon.TheLoai.TenTheLoai
+                                                </p>
+                                            </div>
+                                            <div class="col-md-2 text-end">
+                                                <span class="badge bg-success">@string.Format(Localizer["CreateRequest_BookSelected"], sachDaChon.SoLuong)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <input asp-for="ID_Sach" type="hidden" value="@sachDaChon.ID_Sach">
+                            }
+                            else
+                            {
+                                <select asp-for="ID_Sach" class="form-select" id="bookSelect" required>
+                                    <option value="">@Localizer["CreateRequest_SelectBookPlaceholder"]</option>
+                                    @foreach (var sach in ViewBag.DanhSachSach as List<QuanLyThuVien.Models.Sach>)
+                                    {
+                                        <option value="@sach.ID_Sach" 
+                                                data-author="@sach.TacGia.TenTacGia"
+                                                data-category="@sach.TheLoai.TenTheLoai"
+                                                data-quantity="@sach.SoLuong"
+                                                data-image="@sach.UrlImg">
+                                            @string.Format(Localizer["CreateRequest_BookOption"], sach.TenSach, sach.TacGia.TenTacGia, sach.SoLuong)
+                                        </option>
+                                    }
+                                </select>
+                                <div class="form-text">
+                                    <i class="bi bi-info-circle me-1"></i>
+                                    @Localizer["CreateRequest_BookSelectHint"] <a href="@Url.Action("TraCuuSach", "DocGia")">@Localizer["CreateRequest_BookSearchLink"]</a>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Số lượng -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label asp-for="SoLuongMuon" class="form-label fw-bold">
+                                    <i class="bi bi-123 me-2"></i>@Localizer["CreateRequest_Quantity"]
+                                </label>
+                                <select asp-for="SoLuongMuon" class="form-select" required>
+                                    <option value="1" selected>@string.Format(Localizer["CreateRequest_QuantityUnit"], 1)</option>
+                                    <option value="2">@string.Format(Localizer["CreateRequest_QuantityUnit"], 2)</option>
+                                    <option value="3">@string.Format(Localizer["CreateRequest_QuantityUnit"], 3)</option>
+                                    <option value="4">@string.Format(Localizer["CreateRequest_QuantityUnit"], 4)</option>
+                                    <option value="5">@string.Format(Localizer["CreateRequest_QuantityUnit"], 5)</option>
+                                </select>
+                                <div class="form-text">@Localizer["CreateRequest_QuantityHint"]</div>
+                            </div>
+                        </div>
+
+                        <!-- Ngày mượn và trả -->
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label asp-for="NgayMuonMongMuon" class="form-label fw-bold">
+                                    <i class="bi bi-calendar-check me-2"></i>@Localizer["CreateRequest_BorrowDate"]
+                                </label>
+                                <input asp-for="NgayMuonMongMuon" type="date" class="form-control" 
+                                       min="@DateTime.Now.AddDays(1).ToString("yyyy-MM-dd")"
+                                       max="@DateTime.Now.AddDays(7).ToString("yyyy-MM-dd")" required>
+                                <div class="form-text">@Localizer["CreateRequest_BorrowDateHint"]</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="NgayTraDuKien" class="form-label fw-bold">
+                                    <i class="bi bi-calendar-x me-2"></i>@Localizer["CreateRequest_ReturnDate"]
+                                </label>
+                                <input asp-for="NgayTraDuKien" type="date" class="form-control" required>
+                                <div class="form-text">@Localizer["CreateRequest_ReturnDateHint"]</div>
+                            </div>
+                        </div>
+
+                        <!-- Lý do mượn -->
+                        <div class="mb-4">
+                            <label asp-for="LyDoMuon" class="form-label fw-bold">
+                                <i class="bi bi-chat-text me-2"></i>@Localizer["CreateRequest_Reason"]
+                            </label>
+                            <textarea asp-for="LyDoMuon" class="form-control" rows="3" 
+                                      placeholder="@Localizer["CreateRequest_ReasonPlaceholder"]"></textarea>
+                            <div class="form-text">@Localizer["CreateRequest_ReasonHint"]</div>
+                        </div>
+
+                        <!-- Lưu ý -->
+                        <div class="alert alert-info mb-4">
+                            <h6 class="alert-heading">
+                                <i class="bi bi-info-circle me-2"></i>@Localizer["CreateRequest_NoteTitle"]
+                            </h6>
+                            <ul class="mb-0 small">
+                                <li>@Localizer["CreateRequest_Note1"]</li>
+                                <li>@Localizer["CreateRequest_Note2"]</li>
+                                <li>@Localizer["CreateRequest_Note3"]</li>
+                                <li>@Localizer["CreateRequest_Note4"]</li>
+                                <li>@Localizer["CreateRequest_Note5"]</li>
+                            </ul>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex justify-content-between">
+                            <a href="@Url.Action("YeuCauMuonSach", "DocGia")" class="btn btn-secondary">
+                                <i class="bi bi-x-circle me-2"></i>@Localizer["CreateRequest_CancelButton"]
+                            </a>
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <i class="bi bi-send me-2"></i>@Localizer["CreateRequest_SubmitButton"]
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border-radius: 12px;
+    }
+    .form-label.fw-bold {
+        color: #2c3e50;
+    }
+    .alert-info {
+        background-color: #e8f4fd;
+        border-color: #b6d7ff;
+        color: #0c5460;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const borrowDateInput = document.querySelector('input[name="NgayMuonMongMuon"]');
+        const returnDateInput = document.querySelector('input[name="NgayTraDuKien"]');
+        
+        // Tự động tính ngày trả (14 ngày sau ngày mượn)
+        if (borrowDateInput) {
+            borrowDateInput.addEventListener('change', function() {
+                if (this.value) {
+                    const borrowDate = new Date(this.value);
+                    const returnDate = new Date(borrowDate);
+                    returnDate.setDate(returnDate.getDate() + 14); // Mặc định 14 ngày
+                    
+                    returnDateInput.value = returnDate.toISOString().split('T')[0];
+                    returnDateInput.min = this.value; // Ngày trả phải sau ngày mượn
+                }
+            });
+        }
+        
+        // Validate form trước khi submit
+        document.getElementById('borrowRequestForm').addEventListener('submit', function(e) {
+            const borrowDate = new Date(borrowDateInput.value);
+            const returnDate = new Date(returnDateInput.value);
+            
+            if (returnDate <= borrowDate) {
+                e.preventDefault();
+                alert('@Localizer["CreateRequest_Alert_ReturnDate"]');
+                return false;
+            }
+            
+            // Disable submit button để tránh double submit
+            document.getElementById('submitBtn').disabled = true;
+            document.getElementById('submitBtn').innerHTML = '<i class="bi bi-hourglass-split me-2"></i>@Localizer["CreateRequest_Submitting"]';
+        });
+    });
+</script> 
